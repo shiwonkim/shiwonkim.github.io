@@ -1,12 +1,12 @@
 /* shiwonkim.github.io — site styles */
 /* ============ tokens ============ */
 :root {
-  --bg:        #F4F5F2;   /* bone, green-grey bias */
-  --bg-raise:  #FBFCFA;
-  --ink:       #17201E;
-  --ink-soft:  #47534F;
-  --ink-faint: #7C8783;
-  --line:      #DCE0DB;
+  --bg:        #FFFFFF;   /* macOS content background */
+  --bg-raise:  #F5F5F7;   /* macOS sidebar grey */
+  --ink:       #1D1D1F;
+  --ink-soft:  #515154;
+  --ink-faint: #86868B;
+  --line:      #E5E5EA;
   --accent:    #0E7C6B;   /* DICOM-annotation teal */
   --accent-ink:#0A5D51;
   --accent-bg: #0E7C6B14;
@@ -16,35 +16,35 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:        #0C1312;   /* radiograph film */
-    --bg-raise:  #121B19;
-    --ink:       #E6EBE8;
-    --ink-soft:  #A9B5B0;
-    --ink-faint: #6E7A75;
-    --line:      #22302C;
+    --bg:        #1E1E1E;   /* macOS dark content background */
+    --bg-raise:  #262628;
+    --ink:       #F5F5F7;
+    --ink-soft:  #A1A1A6;
+    --ink-faint: #6E6E73;
+    --line:      #3A3A3C;
     --accent:    #3ED2B4;
     --accent-ink:#6FE3CB;
     --accent-bg: #3ED2B41A;
   }
 }
 :root[data-theme="light"] {
-  --bg:        #F4F5F2;
-  --bg-raise:  #FBFCFA;
-  --ink:       #17201E;
-  --ink-soft:  #47534F;
-  --ink-faint: #7C8783;
-  --line:      #DCE0DB;
+  --bg:        #FFFFFF;   /* macOS content background */
+  --bg-raise:  #F5F5F7;   /* macOS sidebar grey */
+  --ink:       #1D1D1F;
+  --ink-soft:  #515154;
+  --ink-faint: #86868B;
+  --line:      #E5E5EA;
   --accent:    #0E7C6B;
   --accent-ink:#0A5D51;
   --accent-bg: #0E7C6B14;
 }
 :root[data-theme="dark"] {
-  --bg:        #0C1312;
-  --bg-raise:  #121B19;
-  --ink:       #E6EBE8;
-  --ink-soft:  #A9B5B0;
-  --ink-faint: #6E7A75;
-  --line:      #22302C;
+  --bg:        #1E1E1E;   /* macOS dark content background */
+  --bg-raise:  #262628;
+  --ink:       #F5F5F7;
+  --ink-soft:  #A1A1A6;
+  --ink-faint: #6E6E73;
+  --line:      #3A3A3C;
   --accent:    #3ED2B4;
   --accent-ink:#6FE3CB;
   --accent-bg: #3ED2B41A;
