@@ -1,7 +1,9 @@
 {%- assign item = include.item -%}
 {%- assign kind = item.type | default: "publication" -%}
 {%- if kind == "publication" -%}{%- assign kind = "paper" -%}{%- endif -%}
-<article class="pub reveal" data-type="{{ kind }}">
+{%- assign tagslugs = "" -%}
+{%- for tag in item.tags -%}{%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip -%}{%- assign slug = clean | slugify -%}{%- assign tagslugs = tagslugs | append: " " | append: slug -%}{%- endfor -%}
+<article class="pub reveal" data-type="{{ kind }}" data-tags="{{ tagslugs | strip }}">
   <div class="pub-meta">
     <span class="year">{{ item.date | date: "%Y" }}</span>
     {%- if item.venue_short %}<br>{{ item.venue_short | replace: " / ", "<br>" }}{% endif -%}
@@ -17,6 +19,13 @@
       <summary>TL;DR</summary>
       <p>{{ item.abstract }}</p>
     </details>
+    {%- endif %}
+    {%- if item.tags and item.tags.size > 0 %}
+    <div class="pub-tags">
+      {%- for tag in item.tags -%}{%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip %}
+      <button class="tag" data-tag="{{ clean | slugify }}">{{ clean }}</button>
+      {%- endfor %}
+    </div>
     {%- endif %}
     <div class="pub-links">
       {%- if item.links and item.links.size > 0 -%}

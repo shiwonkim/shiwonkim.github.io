@@ -47,27 +47,43 @@
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---------- publication filter ---------- */
-  var btns = document.querySelectorAll(".filter-btn");
-  var pubs = document.querySelectorAll(".pub");
-  var countEl = document.getElementById("pubCount");
-  function applyFilter(kind) {
-    var n = 0;
-    pubs.forEach(function (p) {
-      var show = kind === "all" || p.getAttribute("data-type") === kind;
-      p.classList.toggle("hidden", !show);
-      if (show) n++;
+  /* ---------- topic filter (per section) ---------- */
+  document.querySelectorAll(".pub-section").forEach(function (sec) {
+    var pubs = Array.prototype.slice.call(sec.querySelectorAll(".pub"));
+    var rowTags = Array.prototype.slice.call(sec.querySelectorAll(".tag-row .tag:not(.tag-clear)"));
+    var clearBtn = sec.querySelector(".tag-clear");
+    var countEl = sec.querySelector("[data-count]");
+    var active = "";
+
+    function apply() {
+      var n = 0;
+      pubs.forEach(function (p) {
+        var tags = (p.getAttribute("data-tags") || "").split(" ");
+        var hit = !active || tags.indexOf(active) !== -1;
+        p.classList.toggle("hidden", !hit);
+        if (hit) n++;
+      });
+      sec.querySelectorAll(".tag").forEach(function (t) {
+        t.classList.toggle("active", !!active && t.getAttribute("data-tag") === active);
+      });
+      if (clearBtn) clearBtn.hidden = !active;
+      if (countEl) {
+        countEl.textContent = active
+          ? n + " of " + pubs.length + " · #" + active.replace(/-/g, " ")
+          : pubs.length + " item" + (pubs.length === 1 ? "" : "s");
+      }
+    }
+    sec.addEventListener("click", function (e) {
+      var t = e.target.closest(".tag");
+      if (!t) return;
+      e.preventDefault();
+      var tag = t.getAttribute("data-tag") || "";
+      active = (tag === active) ? "" : tag;
+      apply();
+      if (t.closest(".pub")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    if (countEl) countEl.textContent = n + " item" + (n === 1 ? "" : "s");
-  }
-  btns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      btns.forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      applyFilter(b.getAttribute("data-filter"));
-    });
+    apply();
   });
-  applyFilter("all");
 
   /* ---------- fig. 1 : equiangular prototypes ---------- */
   var canvas = document.getElementById("etf");

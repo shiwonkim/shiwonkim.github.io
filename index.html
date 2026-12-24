@@ -9,6 +9,9 @@ layout: default
 
   <!-- ================= identity rail ================= -->
   <aside class="rail">
+    {% if p.portrait -%}
+    <a href="#top" class="rail-portrait"><img src="{{ p.portrait | relative_url }}" alt="Portrait of {{ p.primary_name }}" width="88" height="88"></a>
+    {%- endif %}
     <div class="rail-name"><a href="#top">{{ p.primary_name | replace: " ", "<br>" }}</a></div>
     <p class="rail-role">
       {{ p.tagline }}<br>
@@ -23,6 +26,7 @@ layout: default
       <a href="#about" class="active"><span class="tick"></span>About</a>
       <a href="#research"><span class="tick"></span>Research</a>
       <a href="#publications"><span class="tick"></span>Publications</a>
+      <a href="#projects"><span class="tick"></span>Projects</a>
       <a href="#news"><span class="tick"></span>News</a>
       <a href="#background"><span class="tick"></span>Background</a>
       <a href="#contact"><span class="tick"></span>Contact</a>
@@ -84,23 +88,10 @@ layout: default
     </section>
 
     <!-- ========== publications ========== -->
-    <section id="publications">
-      <div class="sec-head"><span class="eyebrow">Publications</span><h2>Papers &amp; projects</h2><span class="count" id="pubCount"></span></div>
+    {% include pub_section.html id="publications" eyebrow="Publications" heading="Papers &amp; thesis" kind="publication" note="* equal contribution &nbsp;·&nbsp; † corresponding author" %}
 
-      <div class="filter-row" role="group" aria-label="Filter publications">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="paper">Papers</button>
-        <button class="filter-btn" data-filter="project">Projects</button>
-      </div>
-
-      <div class="pub-list">
-        {%- assign pubs = site.publications | sort: "date" | reverse -%}
-        {%- for item in pubs %}
-        {% include publication.html item=item %}
-        {%- endfor %}
-      </div>
-      <p class="foot-note">* equal contribution &nbsp;·&nbsp; † corresponding author</p>
-    </section>
+    <!-- ========== projects ========== -->
+    {% include pub_section.html id="projects" eyebrow="Projects" heading="Studio &amp; course work" kind="project" %}
 
     <!-- ========== news ========== -->
     <section id="news">

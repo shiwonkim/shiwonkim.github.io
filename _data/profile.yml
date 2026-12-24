@@ -1,4 +1,5 @@
 primary_name: "Shiwon Kim"
+portrait: /assets/images/photos/haleakala.jpeg   # set to "" to hide
 tagline: "AI Researcher"
 affiliation: >-
   Medical Informatics Collaboration Unit,<br>

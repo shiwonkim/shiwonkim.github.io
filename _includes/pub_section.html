@@ -1,0 +1,40 @@
+{%- comment -%}
+  Renders one filterable list of _publications entries.
+  params: id, eyebrow, heading, kind ("publication" | "project"), note (optional footer)
+{%- endcomment -%}
+{%- assign items = site.publications | where: "type", include.kind | sort: "date" | reverse -%}
+{%- assign all_tags = "" -%}
+{%- for item in items -%}
+  {%- for tag in item.tags -%}
+    {%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip -%}
+    {%- assign key = "|" | append: clean | append: "|" -%}
+    {%- unless all_tags contains key -%}{%- assign all_tags = all_tags | append: key -%}{%- endunless -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign tag_list = all_tags | replace: "||", "|" | split: "|" | sort_natural -%}
+<section id="{{ include.id }}" class="pub-section">
+  <div class="sec-head">
+    <span class="eyebrow">{{ include.eyebrow }}</span>
+    <h2>{{ include.heading }}</h2>
+    <span class="count" data-count></span>
+  </div>
+
+  {%- if tag_list.size > 0 %}
+  <div class="tag-row" role="group" aria-label="Filter by topic">
+    <span class="tag-row-label">topics</span>
+    {%- for t in tag_list -%}{%- if t != "" %}
+    <button class="tag" data-tag="{{ t | slugify }}">{{ t }}</button>
+    {%- endif -%}{%- endfor %}
+    <button class="tag tag-clear" data-tag="" hidden>× clear</button>
+  </div>
+  {%- endif %}
+
+  <div class="pub-list">
+    {%- for item in items %}
+    {% include publication.html item=item %}
+    {%- endfor %}
+  </div>
+  {%- if include.note %}
+  <p class="foot-note">{{ include.note }}</p>
+  {%- endif %}
+</section>
