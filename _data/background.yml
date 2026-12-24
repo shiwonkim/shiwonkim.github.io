@@ -1,0 +1,30 @@
+# Education & experience timeline, newest first.
+# current: true marks the entry with a filled accent dot.
+# `where` and `note` may contain HTML.
+
+- when: "Jul 2025 — present"
+  title: Research Assistant in AI
+  where: >-
+    Medical Informatics Collaboration Unit, <a href="https://yuhs.severance.healthcare/yuhs-en/index.do" target="_blank" rel="noopener">Yonsei University Health System</a> · Seoul
+  current: true
+
+- when: "Mar 2023 — Aug 2025"
+  title: M.S. in Digital Analytics
+  where: Yonsei University · Seoul
+  note: >-
+    Graduate research assistant at the <a href="https://www.dhlab.org/" target="_blank" rel="noopener">Digital Healthcare Lab</a>,
+    advised by Prof. Yu Rang Park. <a href="/uploads/Masters_Thesis.pdf" target="_blank" rel="noopener">[thesis]</a>
+
+- when: "Aug 2024 — Feb 2025"
+  title: Visiting Scholar, Computer Science
+  where: >-
+    <a href="https://www.cs.cmu.edu/" target="_blank" rel="noopener">Carnegie Mellon University</a> · Pittsburgh, PA
+  note: Intensive AI Education Program, sponsored by the South Korean government (IITP fellowship).
+
+- when: "Mar 2017 — Feb 2023"
+  title: B.B.A. in Business Administration
+  where: Yonsei University · Seoul
+
+- when: "Sep 2018 — Jun 2019"
+  title: Undergraduate Exchange
+  where: University of Washington · Seattle, WA

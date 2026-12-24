@@ -4,12 +4,8 @@ date:           2025-10-20
 selected:       true
 type:           publication
 tags:           ["# continual learning", "# few-shot learning"]
-pub:            "International Conference on Computer Vision (ICCV) 2025 Workshop on Continual Learning in Computer Vision (CLVision)"
-# pub_pre:        "Submitted to "
-# pub_post:       'Under review.'
-# pub_last:       ' <span class="badge badge-pill badge-publication badge-success">Spotlight</span>'
-# pub_date:       "2025"
-# semantic_scholar_id: 204e3073870fae3d05bcbc2f6a8e263d9b72e776  # use this to retrieve citation count
+pub:            "ICCV 2025 Workshop on Continual Learning in Computer Vision (CLVision)"
+venue_short:    "ICCV / CLVision"
 abstract: >-
   Challenged the assumption of limited access to prior data in few-shot class-incremental learning, and compared joint training with incremental learning to empirically assess the practical impact of full data access on model performance.
 cover:          /assets/images/covers/joint_teaser.png

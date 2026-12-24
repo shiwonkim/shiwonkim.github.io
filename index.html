@@ -1,48 +1,150 @@
 ---
 layout: default
-title : Home
-navbar_title: Home
 ---
+{%- assign p = site.data.profile -%}
+{%- assign h = site.data.home -%}
+{%- assign email = p.email | replace: "@", "(at)" -%}
 
-<div class="row justify-content-center">
-  <div class="col-12 col-xl-3">
-    <div style="position: sticky; top: 80px;">
-      {% include widgets/profile_card.html %}
+<div class="shell">
 
-      {% if site.data.display.homepage.show_education %}
-        {% include widgets/education_card.html %}
-      {% endif %}
+  <!-- ================= identity rail ================= -->
+  <aside class="rail">
+    <div class="rail-name"><a href="#top">{{ p.primary_name | replace: " ", "<br>" }}</a></div>
+    <p class="rail-role">
+      {{ p.tagline }}<br>
+      <span class="org">{{ p.affiliation }}</span>
+    </p>
 
-      {% if site.data.display.homepage.show_experience %}
-        {% include widgets/experience_card.html %}
-      {% endif %}
+    {% if h.status_badge and h.status_badge != "" -%}
+    <span class="phd-badge"><span class="pulse"></span>{{ h.status_badge | upcase }}</span>
+    {%- endif %}
 
-      {% if site.data.display.homepage.show_awards %}
-        {% include widgets/awards_card.html %}
-      {% endif %}
+    <nav class="rail-nav" aria-label="Sections">
+      <a href="#about" class="active"><span class="tick"></span>About</a>
+      <a href="#research"><span class="tick"></span>Research</a>
+      <a href="#publications"><span class="tick"></span>Publications</a>
+      <a href="#news"><span class="tick"></span>News</a>
+      <a href="#background"><span class="tick"></span>Background</a>
+      <a href="#contact"><span class="tick"></span>Contact</a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="rail-links">
+        {% if p.cv_link %}<a href="{{ p.cv_link | relative_url }}" target="_blank" rel="noopener">CV</a>{% endif %}
+        {% if p.gscholar %}<a href="https://scholar.google.com/citations?user={{ p.gscholar }}" target="_blank" rel="noopener">Scholar</a>{% endif %}
+        {% if p.github %}<a href="https://github.com/{{ p.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+        {% if p.linkedin %}<a href="https://www.linkedin.com/in/{{ p.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+        {% if p.orcid %}<a href="https://orcid.org/{{ p.orcid }}" target="_blank" rel="noopener">ORCID</a>{% endif %}
+      </div>
+      <span class="rail-email">{{ email }}</span>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">◐ theme</button>
     </div>
-  </div>
+  </aside>
 
-  <div class="col-12 col-xl-7">
-    {% include widgets/about_card.html %}
+  <!-- ================= main ================= -->
+  <main id="top">
 
-    {% include widgets/debug_repo_name.html %}
-    
-    {% include widgets/debug_url.html %}
+    <!-- ========== about / hero ========== -->
+    <section id="about" class="hero">
+      <span class="eyebrow">About</span>
+      <h1>{{ h.hero.headline }}</h1>
+      {% for para in h.hero.paragraphs -%}
+      <p class="hero-lede">{{ para }}</p>
+      {% endfor %}
+      {% if h.hero.keywords -%}
+      <div class="kw-row" aria-label="Research keywords">
+        {% for kw in h.hero.keywords %}<span class="kw">{{ kw }}</span>{% endfor %}
+      </div>
+      {%- endif %}
 
-    {% if site.data.display.homepage.show_news %}
-      {% assign count_news = site.news | size %}
-      {% if count_news > 0 %}
-        {% include widgets/news_card.html limit=site.data.display.homepage.num_news %}
-      {% endif %}
-    {% endif %}
+      {% if h.figure.show -%}
+      <figure class="etf-fig">
+        <canvas id="etf" width="800" height="300" aria-label="Animated diagram: equiangular class prototypes re-arranging as new classes arrive"></canvas>
+        <figcaption class="etf-caption">
+          <span>{{ h.figure.caption }}</span>
+          <span class="k-readout" id="kReadout">K = 4 classes</span>
+        </figcaption>
+      </figure>
+      {%- endif %}
+    </section>
 
-    {% if site.data.display.homepage.show_selected_publications %}
-      {% assign pubs = site.publications | sort: "date" | reverse | where: "selected", true %}
-      {% include widgets/publication_card.html 
-         publications=pubs 
-         title='<i class="fas fa-search"></i><span style="margin-left: 0.3em;">Research Highlights</span>' %}
-    {% endif %}
+    <!-- ========== research ========== -->
+    <section id="research">
+      <div class="sec-head"><span class="eyebrow">Research</span><h2>What I work on</h2></div>
+      <div class="pillars">
+        {% for pillar in h.research.pillars -%}
+        <div class="pillar reveal">
+          <span class="glyph">{{ pillar.glyph }}</span>
+          <h3>{{ pillar.title }}</h3>
+          <p>{{ pillar.text }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% if h.research.note %}<p class="research-note">{{ h.research.note }}</p>{% endif %}
+    </section>
 
-  </div>
+    <!-- ========== publications ========== -->
+    <section id="publications">
+      <div class="sec-head"><span class="eyebrow">Publications</span><h2>Papers &amp; projects</h2><span class="count" id="pubCount"></span></div>
+
+      <div class="filter-row" role="group" aria-label="Filter publications">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="paper">Papers</button>
+        <button class="filter-btn" data-filter="project">Projects</button>
+      </div>
+
+      <div class="pub-list">
+        {%- assign pubs = site.publications | sort: "date" | reverse -%}
+        {%- for item in pubs %}
+        {% include publication.html item=item %}
+        {%- endfor %}
+      </div>
+      <p class="foot-note">* equal contribution &nbsp;·&nbsp; † corresponding author</p>
+    </section>
+
+    <!-- ========== news ========== -->
+    <section id="news">
+      <div class="sec-head"><span class="eyebrow">News</span><h2>Recent updates</h2></div>
+      <div class="news-list">
+        {%- assign news = site.news | sort: "date" | reverse -%}
+        {%- for item in news %}
+        <div class="news-item reveal"><span class="date">{{ item.date | date: "%b %Y" }}</span><span class="what">{{ item.title }}</span></div>
+        {%- endfor %}
+      </div>
+    </section>
+
+    <!-- ========== background ========== -->
+    <section id="background">
+      <div class="sec-head"><span class="eyebrow">Background</span><h2>Education &amp; experience</h2></div>
+      <div class="tl">
+        {% for item in site.data.background -%}
+        <div class="tl-item reveal{% if item.current %} now{% endif %}">
+          <span class="when">{{ item.when }}</span>
+          <h3>{{ item.title }}</h3>
+          <p class="where">{{ item.where }}</p>
+          {% if item.note %}<p class="note">{{ item.note }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ========== contact ========== -->
+    <section id="contact">
+      <div class="sec-head"><span class="eyebrow">Contact</span><h2>Let&rsquo;s talk</h2></div>
+      <p class="contact-lede">{{ h.contact.lede }}</p>
+      <a class="contact-big" href="mailto:{{ p.email }}">{{ p.email }}</a>
+      <div class="contact-row">
+        {% if p.cv_link %}<a href="{{ p.cv_link | relative_url }}" target="_blank" rel="noopener">Curriculum Vitae ↗</a>{% endif %}
+        {% if p.gscholar %}<a href="https://scholar.google.com/citations?user={{ p.gscholar }}" target="_blank" rel="noopener">Google Scholar ↗</a>{% endif %}
+        {% if p.github %}<a href="https://github.com/{{ p.github }}" target="_blank" rel="noopener">GitHub ↗</a>{% endif %}
+        {% if p.linkedin %}<a href="https://www.linkedin.com/in/{{ p.linkedin }}" target="_blank" rel="noopener">LinkedIn ↗</a>{% endif %}
+      </div>
+    </section>
+
+    <footer>
+      <span>© {{ "now" | date: "%Y" }} {{ p.primary_name }}</span>
+      <span>Built with Jekyll · Last updated {{ "now" | date: "%b %Y" }}</span>
+    </footer>
+
+  </main>
 </div>

@@ -1,0 +1,68 @@
+# Content for the single-page homepage (index.html).
+# Profile basics (name, positions, links, email) live in profile.yml.
+
+meta_description: >-
+  Shiwon Kim is an AI researcher working on continual learning, few-shot learning,
+  and medical imaging. Applying to Ph.D. programs.
+
+# Shown as a pulsing badge under the name. Set to "" to hide.
+status_badge: "Applying to Ph.D. programs"
+
+hero:
+  # Wrap the emphasized phrase in <em>...</em>
+  headline: "Building models that <em>learn continually</em> — and never forget."
+  paragraphs:
+    - >-
+      I am an AI researcher working on <strong>scalable and data-efficient learning systems</strong>,
+      particularly for medical imaging. Real-world data is dynamically evolving yet sparse —
+      patient data streams in continuously, but rare diseases stay rare and privacy keeps datasets small.
+      I build models that stay useful under exactly those conditions.
+    - >-
+      Currently a research assistant at the Medical Informatics Collaboration Unit of
+      <a href="https://yuhs.severance.healthcare/yuhs-en/index.do" target="_blank" rel="noopener">Yonsei University Health System</a>.
+      I received my M.S. in Digital Analytics from <a href="https://www.yonsei.ac.kr/sites/en_sc/index.do" target="_blank" rel="noopener">Yonsei University</a>
+      (advised by <a href="https://scholar.google.com/citations?user=DNs7sk4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Prof. Yu Rang Park</a>,
+      <a href="https://www.dhlab.org/" target="_blank" rel="noopener">Digital Healthcare Lab</a>), and was a visiting scholar at the
+      <a href="https://www.cs.cmu.edu/" target="_blank" rel="noopener">CMU School of Computer Science</a> on a Korean Government Fellowship.
+  keywords:
+    - continual learning
+    - few-shot learning
+    - medical imaging
+    - neural collapse
+
+# Interactive figure under the hero. Set show: false to remove it.
+figure:
+  show: true
+  caption: >-
+    fig. 1 — class prototypes holding maximal separation as new classes arrive without retraining,
+    the equiangular-tight-frame geometry behind my M.S. thesis. click to add a class.
+
+research:
+  pillars:
+    - glyph: "/01 · REMEMBER"
+      title: Learn incrementally
+      text: >-
+        Humans learn throughout their lives without erasing what they know. I design continual learners that
+        accumulate classes, tasks, and domains — from arthropathy grades across five joints to evolving
+        clinical imaging streams — without catastrophic forgetting.
+    - glyph: "/02 · GENERALIZE"
+      title: Learn from little
+      text: >-
+        Rare diseases and privacy-sensitive records mean small data is the norm, not the exception.
+        I study few-shot class-incremental learning: how a model extends to new classes from a handful
+        of examples while staying fair to the old ones.
+    - glyph: "/03 · STABILIZE"
+      title: Stay stable under shift
+      text: >-
+        Fixed simplex-ETF classifiers, uncertainty-guided logit adjustment, feature–classifier alignment —
+        geometric structure as an anchor that keeps representations balanced when the data distribution moves.
+  note: >-
+    The through-line: deep networks assume large, static datasets; the clinic offers neither.
+    My goal is models that reason and learn more like the people who use them —
+    incrementally, from restricted data, and reliably under distribution shift.
+
+contact:
+  lede: >-
+    I am applying to Ph.D. programs in the U.S. If you are looking for a student who cares about
+    learning under real-world constraints — evolving data, few examples, high stakes — I would love to hear from you.
+    I'm equally happy to talk about collaborations in continual learning and medical AI.

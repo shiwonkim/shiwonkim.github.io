@@ -1,0 +1,34 @@
+{%- assign item = include.item -%}
+{%- assign kind = item.type | default: "publication" -%}
+{%- if kind == "publication" -%}{%- assign kind = "paper" -%}{%- endif -%}
+<article class="pub reveal" data-type="{{ kind }}">
+  <div class="pub-meta">
+    <span class="year">{{ item.date | date: "%Y" }}</span>
+    {%- if item.venue_short %}<br>{{ item.venue_short | replace: " / ", "<br>" }}{% endif -%}
+    {%- if item.selected %}<span class="sel">★ selected</span>{% endif -%}
+  </div>
+  <div>
+    {%- assign primary = item.links.Paper | default: item.links.Thesis -%}
+    <h3>{% if primary %}<a href="{{ primary }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+    <p class="authors">{% include authors.html authors=item.authors %}</p>
+    <p class="venue">{{ item.pub }}{% if item.venue_note %} <span class="award">· {{ item.venue_note }}</span>{% endif %}</p>
+    {%- if item.abstract and item.abstract != "TBD" %}
+    <details>
+      <summary>TL;DR</summary>
+      <p>{{ item.abstract }}</p>
+    </details>
+    {%- endif %}
+    <div class="pub-links">
+      {%- if item.links and item.links.size > 0 -%}
+        {%- for link in item.links -%}
+          <a href="{{ link[1] }}" target="_blank" rel="noopener">[{{ link[0] | downcase }}]</a>
+        {%- endfor -%}
+      {%- else -%}
+        <span class="soon">[paper &amp; code coming soon]</span>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- if item.cover %}
+  <div class="pub-thumb"><img src="{{ item.cover | relative_url }}" alt="" loading="lazy"></div>
+  {%- endif %}
+</article>

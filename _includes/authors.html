@@ -1,0 +1,33 @@
+{%- comment -%}
+Renders an author list. Suffixes on a name: "*" equal contribution, "#" corresponding.
+Authors flagged `me: true` in _data/authors.yml are highlighted; `url` adds a link.
+{%- endcomment -%}
+{%- assign authors = include.authors -%}
+{%- for _key in authors -%}
+  {%- assign last_char = _key | slice: -1, 1 -%}
+  {%- assign last_2chars = _key | slice: -2, 2 -%}
+  {%- if last_2chars == "*#" or last_2chars == "#*" -%}
+    {%- assign key = _key | replace: "#*", "" | replace: "*#", "" -%}
+    {%- assign mark = "*<sup>†</sup>" -%}
+  {%- elsif last_char == "*" -%}
+    {%- assign key = _key | replace: "*", "" -%}
+    {%- assign mark = "*" -%}
+  {%- elsif last_char == "#" -%}
+    {%- assign key = _key | replace: "#", "" -%}
+    {%- assign mark = "<sup>†</sup>" -%}
+  {%- else -%}
+    {%- assign key = _key -%}
+    {%- assign mark = "" -%}
+  {%- endif -%}
+  {%- assign info = site.data.authors[key] -%}
+  {%- assign name = key -%}
+  {%- if info.name -%}{%- assign name = info.name -%}{%- endif -%}
+  {%- if info.me -%}
+    <span class="me">{{ name }}</span>{{ mark }}
+  {%- elsif info.url -%}
+    <a href="{{ info.url }}" target="_blank" rel="noopener">{{ name }}</a>{{ mark }}
+  {%- else -%}
+    {{ name }}{{ mark }}
+  {%- endif -%}
+  {%- unless forloop.last -%}, {% endunless -%}
+{%- endfor -%}

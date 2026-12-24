@@ -5,11 +5,8 @@ selected:       false
 type:           project
 tags:           ["# medical imaging", "# data poisoning", "# neural collapse"]
 pub:            "2024 Yonsei Digital Healthcare Cybersecurity Competition"
-# pub_pre:        "Submitted to "
-# pub_post:       'Under review.'
-pub_last:       '<span class="text-em"><i class="fas fa-award mr-1"></i>2nd Place</span>'
-# pub_date:       "2025"
-# semantic_scholar_id: 204e3073870fae3d05bcbc2f6a8e263d9b72e776  # use this to retrieve citation count
+venue_short:    "Yonsei"
+venue_note:     "2nd place"
 abstract: >-
   Designed a deep mutual learning framework that jointly trains two networks to learn a shared representation space anchored by a fixed equiangular tight frame (ETF) classifier, improving model robustness and generalization.
 cover:          /assets/images/covers/poison.png
@@ -20,5 +17,5 @@ authors:
   - Ho Seung Kang
   - Donghyeok Seo
 links:
-  Slides: https://shiwonkim.github.io/uploads/2024_Yonsei_Competition.pdf
+  Slides: /uploads/2024_Yonsei_Competition.pdf
 ---
