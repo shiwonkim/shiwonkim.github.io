@@ -25,6 +25,7 @@ exclude:
   - README.md
   - LICENSE
   - claude-redesign-demo.html
+  - preview.sh
 
 collections:
   publications:
