@@ -10,9 +10,9 @@ layout: default
   <!-- ================= identity rail ================= -->
   <aside class="rail">
     {% if p.portrait -%}
-    <a href="#top" class="rail-portrait"><img src="{{ p.portrait | relative_url }}" alt="Portrait of {{ p.primary_name }}" width="88" height="88"></a>
+    <a href="#top" class="rail-portrait"><img src="{{ p.portrait | relative_url }}" alt="Portrait of {{ p.primary_name }}" width="160" height="160"></a>
     {%- endif %}
-    <div class="rail-name"><a href="#top">{{ p.primary_name | replace: " ", "<br>" }}</a></div>
+    <div class="rail-name"><a href="#top">{{ p.primary_name }}</a></div>
     <p class="rail-role">
       {{ p.tagline }}<br>
       <span class="org">{{ p.affiliation }}</span>

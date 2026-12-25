@@ -100,8 +100,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .rail-portrait {
   display: block;
-  width: 88px; height: 88px;
-  margin-bottom: 22px;
+  width: 160px; height: 160px;
+  margin-bottom: 24px;
   border: 1px solid var(--line);
   padding: 3px;
   background: var(--bg-raise);
@@ -120,6 +120,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .rail-name a { color: var(--ink); }
 .rail-name a:hover { text-decoration: none; }
@@ -452,7 +453,7 @@ footer {
   .shell { grid-template-columns: 1fr; gap: 0; }
   .rail { position: static; height: auto; padding: 44px 0 8px; }
   .rail-nav { display: none; }
-  .rail-portrait { width: 72px; height: 72px; margin-bottom: 16px; }
+  .rail-portrait { width: 120px; height: 120px; margin-bottom: 18px; }
   .rail-foot { margin-top: 26px; }
   .pillars { grid-template-columns: 1fr; }
   .pub { grid-template-columns: 64px minmax(0, 1fr); }
