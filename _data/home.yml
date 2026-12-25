@@ -2,33 +2,35 @@
 # Profile basics (name, positions, links, email) live in profile.yml.
 
 meta_description: >-
-  Shiwon Kim is an AI researcher working on continual learning, few-shot learning,
-  and medical imaging. Applying to Ph.D. programs.
+  Shiwon Kim is an AI researcher working on continual learning, multimodal alignment,
+  and medical AI: models that keep growing with new clinical data after deployment.
 
 # Shown as a pulsing badge under the name. Set to "" to hide.
 status_badge: ""
 
 hero:
   # Wrap the emphasized phrase in <em>...</em>
-  headline: "Building models that <em>learn continually</em> — and never forget."
+  headline: "Models that <em>keep growing</em> after deployment."
   paragraphs:
     - >-
-      I am an AI researcher working on <strong>scalable and data-efficient learning systems</strong>,
-      particularly for medical imaging. Real-world data is dynamically evolving yet sparse —
-      patient data streams in continuously, but rare diseases stay rare and privacy keeps datasets small.
-      I build models that stay useful under exactly those conditions.
+      New clinical data and modalities emerge over time. A hospital adopts a new imaging protocol,
+      introduces a new monitoring device, or begins collecting cases of a new disease. Each addition
+      arrives at an unpredictable time, with <strong>few labels and little paired data</strong>, and
+      breaks the assumption behind standard training: that data for every task and modality is
+      available at once. I build models that keep learning under exactly those constraints,
+      without retraining from scratch.
     - >-
-      Currently a research assistant at the Medical Informatics Collaboration Unit of
+      I am a research assistant at the Medical Informatics Collaboration Unit of
       <a href="https://yuhs.severance.healthcare/yuhs-en/index.do" target="_blank" rel="noopener">Yonsei University Health System</a>.
-      I received my M.S. in Digital Analytics from <a href="https://www.yonsei.ac.kr/sites/en_sc/index.do" target="_blank" rel="noopener">Yonsei University</a>
-      (advised by <a href="https://scholar.google.com/citations?user=DNs7sk4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Prof. Yu Rang Park</a>,
-      <a href="https://www.dhlab.org/" target="_blank" rel="noopener">Digital Healthcare Lab</a>), and was a visiting scholar at the
-      <a href="https://www.cs.cmu.edu/" target="_blank" rel="noopener">CMU School of Computer Science</a> on a Korean Government Fellowship.
+      I received my M.S. in Digital Analytics from <a href="https://www.yonsei.ac.kr/sites/en_sc/index.do" target="_blank" rel="noopener">Yonsei University</a>,
+      advised by <a href="https://scholar.google.com/citations?user=DNs7sk4AAAAJ&amp;hl=en" target="_blank" rel="noopener">Prof. Yu Rang Park</a> at the
+      <a href="https://www.dhlab.org/" target="_blank" rel="noopener">Digital Healthcare Lab</a>, and was a visiting scholar at the
+      <a href="https://www.cs.cmu.edu/" target="_blank" rel="noopener">CMU School of Computer Science</a>.
   keywords:
     - continual learning
     - few-shot learning
-    - medical imaging
-    - neural collapse
+    - multimodal alignment
+    - medical AI
 
 # Interactive figure under the hero. Set show: false to remove it.
 figure:
@@ -39,30 +41,30 @@ figure:
 
 research:
   pillars:
-    - glyph: "/01 · REMEMBER"
-      title: Learn incrementally
+    - glyph: "/01 · EXTEND"
+      title: Extend a model without retraining
       text: >-
-        Humans learn throughout their lives without erasing what they know. I design continual learners that
-        accumulate classes, tasks, and domains — from arthropathy grades across five joints to evolving
-        clinical imaging streams — without catastrophic forgetting.
-    - glyph: "/02 · GENERALIZE"
-      title: Learn from little
+        A deployed model is hard to update: forgetting on one side, the cost of full retraining on the other.
+        I study continual learning that adds capabilities while preserving what is already learned —
+        extending a radiograph grading model to new joints, and a classifier to new classes from a few samples each.
+    - glyph: "/02 · ALIGN"
+      title: Align modalities with little paired data
       text: >-
-        Rare diseases and privacy-sensitive records mean small data is the norm, not the exception.
-        I study few-shot class-incremental learning: how a model extends to new classes from a handful
-        of examples while staying fair to the old ones.
-    - glyph: "/03 · STABILIZE"
-      title: Stay stable under shift
+        Strong unimodal encoders already exist; paired data across modalities rarely does.
+        ReLATE aligns separately pretrained image and text encoders while keeping them frozen,
+        learning only a small set of anchors — and holds up in pathology, where paired data is scarcest.
+    - glyph: "/03 · INTEGRATE"
+      title: Integrate modalities through language
       text: >-
-        Fixed simplex-ETF classifiers, uncertainty-guided logit adjustment, feature–classifier alignment —
-        geometric structure as an anchor that keeps representations balanced when the data distribution moves.
+        Clinicians read and act on language, but clinical data arrives as images, signals, and speech,
+        each available at a different time and often confined to its institution. I work on connecting
+        such encoders to a frozen language model incrementally, as they arrive.
   note: >-
-    The through-line: deep networks assume large, static datasets; the clinic offers neither.
-    My goal is models that reason and learn more like the people who use them —
-    incrementally, from restricted data, and reliably under distribution shift.
+    Two questions run through this work. <em>How to add</em>: a new modality or new data should join the
+    model without disturbing what it already captures. <em>What to add</em>: more data does not always help,
+    so which properties of new data predict whether it will — before training on it?
 
 contact:
   lede: >-
-    I am applying to Ph.D. programs in the U.S. If you are looking for a student who cares about
-    learning under real-world constraints — evolving data, few examples, high stakes — I would love to hear from you.
-    I'm equally happy to talk about collaborations in continual learning and medical AI.
+    Happy to talk about continual learning, multimodal alignment, and medical AI — or about
+    collaborations with clinical teams. Email is the best way to reach me.
