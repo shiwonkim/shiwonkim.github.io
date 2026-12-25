@@ -6,7 +6,7 @@ meta_description: >-
   and medical imaging. Applying to Ph.D. programs.
 
 # Shown as a pulsing badge under the name. Set to "" to hide.
-status_badge: "Applying to Ph.D. programs"
+status_badge: ""
 
 hero:
   # Wrap the emphasized phrase in <em>...</em>
