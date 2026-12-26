@@ -85,16 +85,17 @@
     apply();
   });
 
-  /* ---------- fig. 1 : equiangular prototypes ---------- */
-  var canvas = document.getElementById("etf");
+  /* ---------- fig. 1 : post-hoc alignment with learnable anchors (ReLATE) ---------- */
+  var canvas = document.getElementById("fig1");
   if (!canvas) return;
   var ctx = canvas.getContext("2d");
   var readout = document.getElementById("kReadout");
 
-  var pal = { accent: "#0E7C6B", faint: "#7C8783", line: "#DCE0DB" };
+  var pal = { accent: "#0E7C6B", ink: "#1D1D1F", faint: "#86868B", line: "#E5E5EA" };
   function refreshPalette() {
     var s = getComputedStyle(root);
     pal.accent = s.getPropertyValue("--accent").trim() || pal.accent;
+    pal.ink = s.getPropertyValue("--ink").trim() || pal.ink;
     pal.faint = s.getPropertyValue("--ink-faint").trim() || pal.faint;
     pal.line = s.getPropertyValue("--line").trim() || pal.line;
   }
@@ -102,32 +103,95 @@
   var mq = window.matchMedia("(prefers-color-scheme: dark)");
   if (mq.addEventListener) mq.addEventListener("change", refreshPalette);
 
-  var K_MIN = 4, K_MAX = 10;
-  var angles = [];           /* current prototype angles */
-  var particles = [];        /* features drifting toward their prototype */
-  var lastSpawn = 0;
-
-  function targetAngles(k, offset) {
-    var t = [];
-    for (var i = 0; i < k; i++) t.push(offset + (i * 2 * Math.PI) / k);
-    return t;
+  /* --- model ---
+     concepts c_i live in a latent square. two frozen encoders map them with
+     different linear transforms (+ noise): image space P and text space Q.
+     each space has M learnable anchors. a point's relative representation is
+     its softmax-normalised similarity to the anchors (M-dim). we move ONLY the
+     anchors to make paired relative representations coincide.               */
+  var M = 3, N_MIN = 6, N_MAX = 14, SIG = 0.55;
+  var concepts = [], P = [], Q = [], A = [], B = [];
+  var TA = rot(0.35, 1.0, 0.0), TB = rot(-1.1, 0.92, 0.18); /* text space flipped a bit */
+  function rot(th, sc, shear) {
+    var c = Math.cos(th) * sc, s = Math.sin(th) * sc;
+    return [c + shear * s, -s, s, c - shear * s];
   }
-  function initK(k) {
-    angles = targetAngles(k, -Math.PI / 2).map(function (a) { return { cur: a, tgt: a }; });
-    particles = [];
-    readout.textContent = "K = " + k + " classes";
+  function apply(T, v, noise) {
+    return { x: T[0] * v.x + T[1] * v.y + (Math.random() - 0.5) * noise,
+             y: T[2] * v.x + T[3] * v.y + (Math.random() - 0.5) * noise };
   }
-  function addClass() {
-    if (angles.length >= K_MAX) { initK(K_MIN); return; }
-    /* new class arrives at a random angle, then everything re-equalizes */
-    angles.push({ cur: Math.random() * 2 * Math.PI, tgt: 0 });
-    angles.sort(function (a, b) { return a.cur - b.cur; });
-    var tgts = targetAngles(angles.length, angles[0].cur);
-    for (var i = 0; i < angles.length; i++) angles[i].tgt = tgts[i];
-    readout.textContent = "K = " + angles.length + " classes";
+  function addConcept() {
+    var c = { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6 };
+    concepts.push(c);
+    P.push(apply(TA, c, 0.12));
+    Q.push(apply(TB, c, 0.12));
   }
-  canvas.addEventListener("click", addClass);
-  initK(K_MIN);
+  function randAnchor() { return { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6 }; }
+  function init() {
+    concepts = []; P = []; Q = []; A = []; B = [];
+    for (var i = 0; i < N_MIN; i++) addConcept();
+    for (var j = 0; j < M; j++) { A.push(randAnchor()); B.push(randAnchor()); }
+  }
+  function rel(pt, anchors) {
+    var out = [], sum = 0;
+    for (var j = 0; j < anchors.length; j++) {
+      var dx = pt.x - anchors[j].x, dy = pt.y - anchors[j].y;
+      var v = Math.exp(-(dx * dx + dy * dy) / (2 * SIG * SIG));
+      out.push(v); sum += v;
+    }
+    for (var k = 0; k < out.length; k++) out[k] /= (sum || 1);
+    return out;
+  }
+  function d2(a, b) { var t = 0; for (var k = 0; k < a.length; k++) t += (a[k] - b[k]) * (a[k] - b[k]); return t; }
+  function lse(a) { var m = Math.max.apply(null, a), t = 0; for (var i = 0; i < a.length; i++) t += Math.exp(a[i] - m); return m + Math.log(t); }
+  var TAU = 0.02;
+  /* symmetric InfoNCE over the pairs: pull each pair together, push non-pairs apart.
+     (a plain pairwise distance would let the anchors collapse to a trivial solution.) */
+  function loss() {
+    var n = P.length, R = [], T = [], L = 0, i, j;
+    for (i = 0; i < n; i++) { R.push(rel(P[i], A)); T.push(rel(Q[i], B)); }
+    for (i = 0; i < n; i++) {
+      var row = [], col = [];
+      for (j = 0; j < n; j++) { row.push(-d2(R[i], T[j]) / TAU); col.push(-d2(R[j], T[i]) / TAU); }
+      L += lse(row) - row[i] + lse(col) - col[i];
+    }
+    return L / (2 * n);
+  }
+  function matched() {
+    var n = P.length, R = [], T = [], ok = 0, i, j;
+    for (i = 0; i < n; i++) { R.push(rel(P[i], A)); T.push(rel(Q[i], B)); }
+    for (i = 0; i < n; i++) {
+      var best = 0, bd = Infinity;
+      for (j = 0; j < n; j++) { var d = d2(R[i], T[j]); if (d < bd) { bd = d; best = j; } }
+      if (best === i) ok++;
+    }
+    return ok;
+  }
+  var EPS = 1e-3, LR = 0.05;
+  function step() {
+    var base = loss(), sets = [A, B];
+    var grads = [];
+    for (var s = 0; s < 2; s++) {
+      for (var j = 0; j < M; j++) {
+        var an = sets[s][j];
+        an.x += EPS; var gx = (loss() - base) / EPS; an.x -= EPS;
+        an.y += EPS; var gy = (loss() - base) / EPS; an.y -= EPS;
+        grads.push([an, gx, gy]);
+      }
+    }
+    for (var g = 0; g < grads.length; g++) {
+      var a = grads[g][0];
+      a.x -= LR * grads[g][1]; a.y -= LR * grads[g][2];
+      a.x = Math.max(-1.1, Math.min(1.1, a.x)); a.y = Math.max(-1.1, Math.min(1.1, a.y));
+    }
+    return base;
+  }
+  function addPair() {
+    if (P.length >= N_MAX) { init(); return; }
+    addConcept();
+  }
+  canvas.addEventListener("click", addPair);
+  init();
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
@@ -139,100 +203,104 @@
   window.addEventListener("resize", resize);
   resize();
 
-  function frame(ts) {
+  /* geometry helpers */
+  function toPanel(pt, panel) { return { x: panel.cx + pt.x * panel.r, y: panel.cy + pt.y * panel.r }; }
+  function bary(r, tri) { /* M=3 relative coords -> point in triangle */
+    return { x: r[0] * tri[0].x + r[1] * tri[1].x + r[2] * tri[2].x,
+             y: r[0] * tri[0].y + r[1] * tri[1].y + r[2] * tri[2].y };
+  }
+  function diamond(x, y, s) {
+    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+  }
+  function label(txt, x, y, align) {
+    ctx.font = "10px " + (getComputedStyle(root).getPropertyValue("--mono") || "monospace");
+    ctx.fillStyle = pal.faint; ctx.textAlign = align || "left"; ctx.textBaseline = "top";
+    ctx.fillText(txt, x, y);
+  }
+
+  var shownLoss = 1;
+  function frame() {
     var rect = canvas.getBoundingClientRect();
     var w = rect.width, h = rect.height;
-    var cx = w / 2, cy = h / 2;
-    var R = Math.min(w, h) * 0.36;
+    var narrow = w < 560;
+    var pad = 18, gap = 14;
+    var pw = (w - pad * 2 - gap * 2) / 3;
+    var ph = h - pad * 2 - 22;
+    var r = Math.min(pw, ph) * 0.42;
+    var cy = pad + 22 + ph / 2;
+    var left  = { cx: pad + pw / 2,               cy: cy, r: r };
+    var mid   = { cx: pad + pw + gap + pw / 2,    cy: cy, r: r };
+    var right = { cx: pad + 2 * (pw + gap) + pw / 2, cy: cy, r: r };
 
-    /* ease angles toward equiangular targets */
-    for (var i = 0; i < angles.length; i++) {
-      var d = angles[i].tgt - angles[i].cur;
-      while (d > Math.PI) d -= 2 * Math.PI;
-      while (d < -Math.PI) d += 2 * Math.PI;
-      angles[i].cur += d * 0.045;
-    }
-
-    /* spawn feature particles */
-    if (ts - lastSpawn > 140 && particles.length < 90 && !reduced) {
-      lastSpawn = ts;
-      var k = Math.floor(Math.random() * angles.length);
-      particles.push({ k: k, r: R * (1.5 + Math.random() * 0.7), j: (Math.random() - 0.5) * 0.9, life: 1 });
-    }
+    if (!reduced) { for (var it = 0; it < 2; it++) shownLoss = step(); }
+    else shownLoss = loss();
 
     ctx.clearRect(0, 0, w, h);
 
-    /* faint ring */
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, 2 * Math.PI);
-    ctx.strokeStyle = pal.line;
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    /* panel labels */
+    label(narrow ? "image" : "image space · frozen", left.cx, pad, "center");
+    label(narrow ? "relative" : "relative space", mid.cx, pad, "center");
+    label(narrow ? "text" : "text space · frozen", right.cx, pad, "center");
 
-    /* simplex edges between prototypes */
-    ctx.strokeStyle = pal.line;
-    for (var a = 0; a < angles.length; a++) {
-      for (var b = a + 1; b < angles.length; b++) {
-        ctx.beginPath();
-        ctx.moveTo(cx + R * Math.cos(angles[a].cur), cy + R * Math.sin(angles[a].cur));
-        ctx.lineTo(cx + R * Math.cos(angles[b].cur), cy + R * Math.sin(angles[b].cur));
-        ctx.globalAlpha = 0.35;
-        ctx.stroke();
+    /* frozen point clouds */
+    var sets = [[P, A, left], [Q, B, right]];
+    for (var s = 0; s < 2; s++) {
+      var pts = sets[s][0], anc = sets[s][1], pan = sets[s][2];
+      /* soft frame */
+      ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+      ctx.strokeRect(pan.cx - pan.r * 1.18, pan.cy - pan.r * 1.18, pan.r * 2.36, pan.r * 2.36);
+      /* anchor influence rings */
+      for (var j = 0; j < M; j++) {
+        var ap = toPanel(anc[j], pan);
+        ctx.beginPath(); ctx.arc(ap.x, ap.y, SIG * pan.r, 0, 2 * Math.PI);
+        ctx.strokeStyle = pal.accent; ctx.globalAlpha = 0.12; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      /* points */
+      for (var i = 0; i < pts.length; i++) {
+        var pp = toPanel(pts[i], pan);
+        ctx.beginPath(); ctx.arc(pp.x, pp.y, 2.6, 0, 2 * Math.PI);
+        ctx.fillStyle = pal.ink; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      /* anchors */
+      for (var j2 = 0; j2 < M; j2++) {
+        var ap2 = toPanel(anc[j2], pan);
+        diamond(ap2.x, ap2.y, 5); ctx.fillStyle = pal.accent; ctx.fill();
       }
     }
-    ctx.globalAlpha = 1;
 
-    /* spokes + prototype dots */
-    for (var p = 0; p < angles.length; p++) {
-      var px = cx + R * Math.cos(angles[p].cur);
-      var py = cy + R * Math.sin(angles[p].cur);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(px, py);
-      ctx.strokeStyle = pal.faint;
-      ctx.globalAlpha = 0.5;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(px, py, 4.5, 0, 2 * Math.PI);
-      ctx.fillStyle = pal.accent;
-      ctx.fill();
+    /* relative space: triangle whose vertices are the anchors' identities */
+    var tri = [
+      { x: mid.cx,            y: mid.cy - mid.r * 1.05 },
+      { x: mid.cx + mid.r * 1.0, y: mid.cy + mid.r * 0.7 },
+      { x: mid.cx - mid.r * 1.0, y: mid.cy + mid.r * 0.7 }
+    ];
+    ctx.beginPath(); ctx.moveTo(tri[0].x, tri[0].y); ctx.lineTo(tri[1].x, tri[1].y); ctx.lineTo(tri[2].x, tri[2].y); ctx.closePath();
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
+    for (var v = 0; v < 3; v++) { diamond(tri[v].x, tri[v].y, 4); ctx.fillStyle = pal.accent; ctx.fill(); }
+
+    for (var i2 = 0; i2 < P.length; i2++) {
+      var ri = bary(rel(P[i2], A), tri), ti = bary(rel(Q[i2], B), tri);
+      /* residual between the pair */
+      ctx.beginPath(); ctx.moveTo(ri.x, ri.y); ctx.lineTo(ti.x, ti.y);
+      ctx.strokeStyle = pal.accent; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+      /* image: filled, text: hollow */
+      ctx.beginPath(); ctx.arc(ri.x, ri.y, 3, 0, 2 * Math.PI); ctx.fillStyle = pal.ink; ctx.fill();
+      ctx.beginPath(); ctx.arc(ti.x, ti.y, 3.2, 0, 2 * Math.PI); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke();
     }
 
-    /* center */
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.5, 0, 2 * Math.PI);
-    ctx.fillStyle = pal.faint;
-    ctx.fill();
+    /* arrows hinting "only anchors move" */
+    label("▸", left.cx + left.r * 1.18 + 3, cy - 6, "left");
+    label("◂", right.cx - right.r * 1.18 - 3, cy - 6, "right");
 
-    /* particles: features pulled to their prototype */
-    for (var q = particles.length - 1; q >= 0; q--) {
-      var f = particles[q];
-      if (f.k >= angles.length) { particles.splice(q, 1); continue; }
-      f.r += (R - f.r) * 0.03;
-      f.j *= 0.985;
-      f.life -= 0.004;
-      var ang = angles[f.k].cur + f.j;
-      var fx = cx + f.r * Math.cos(ang);
-      var fy = cy + f.r * Math.sin(ang);
-      ctx.beginPath();
-      ctx.arc(fx, fy, 1.6, 0, 2 * Math.PI);
-      ctx.fillStyle = pal.accent;
-      ctx.globalAlpha = Math.max(0, Math.min(0.75, f.life));
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      if (f.life <= 0) particles.splice(q, 1);
-    }
-
-    requestAnimationFrame(frame);
+    if (readout) readout.textContent = P.length + " pairs · retrieved " + matched() + "/" + P.length;
+    if (!reduced) requestAnimationFrame(frame);
   }
 
   if (reduced) {
-    /* static frame for reduced motion */
-    requestAnimationFrame(function (ts) { frame(ts); });
+    for (var k0 = 0; k0 < 150; k0++) step();
+    frame();
   } else {
-    /* auto-arrival of a new class every 5s */
-    setInterval(addClass, 5000);
+    setInterval(addPair, 5000);
     requestAnimationFrame(frame);
   }
 })();

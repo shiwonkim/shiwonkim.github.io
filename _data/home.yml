@@ -36,8 +36,8 @@ hero:
 figure:
   show: true
   caption: >-
-    fig. 1 — class prototypes holding maximal separation as new classes arrive without retraining,
-    the equiangular-tight-frame geometry behind my M.S. thesis. click to add a class.
+    fig. 1 — two frozen encoders, image and text, embed the same concepts differently.
+    only the anchors (◆) learn; paired points meet in the shared relative space. click to add a pair.
 
 research:
   pillars:
