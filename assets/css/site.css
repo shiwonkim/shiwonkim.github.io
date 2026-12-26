@@ -10,7 +10,7 @@
   --accent:    #0E7C6B;   /* DICOM-annotation teal */
   --accent-ink:#0A5D51;
   --accent-bg: #0E7C6B14;
-  --serif: "Newsreader", "Times New Roman", Georgia, serif;
+  --serif: "Source Serif 4", "Times New Roman", Georgia, serif;
   --sans:  "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
   --mono:  "IBM Plex Mono", "SF Mono", Menlo, monospace;
 }
