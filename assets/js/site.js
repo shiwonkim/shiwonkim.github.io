@@ -85,113 +85,47 @@
     apply();
   });
 
-  /* ---------- fig. 1 : post-hoc alignment with learnable anchors (ReLATE) ---------- */
+  /* ---------- fig. 1 : modalities arriving over time, joining one frozen language model ---------- */
   var canvas = document.getElementById("fig1");
   if (!canvas) return;
   var ctx = canvas.getContext("2d");
   var readout = document.getElementById("kReadout");
 
-  var pal = { accent: "#0E7C6B", ink: "#1D1D1F", faint: "#86868B", line: "#E5E5EA" };
+  var pal = { accent: "#0E7C6B", ink: "#1D1D1F", soft: "#515154", faint: "#86868B", line: "#E5E5EA", raise: "#F5F5F7" };
   function refreshPalette() {
     var s = getComputedStyle(root);
     pal.accent = s.getPropertyValue("--accent").trim() || pal.accent;
     pal.ink = s.getPropertyValue("--ink").trim() || pal.ink;
+    pal.soft = s.getPropertyValue("--ink-soft").trim() || pal.soft;
     pal.faint = s.getPropertyValue("--ink-faint").trim() || pal.faint;
     pal.line = s.getPropertyValue("--line").trim() || pal.line;
+    pal.raise = s.getPropertyValue("--bg-raise").trim() || pal.raise;
   }
   refreshPalette();
   var mq = window.matchMedia("(prefers-color-scheme: dark)");
   if (mq.addEventListener) mq.addEventListener("change", refreshPalette);
+  var MONO = (getComputedStyle(root).getPropertyValue("--mono") || "monospace").trim();
 
-  /* --- model ---
-     concepts c_i live in a latent square. two frozen encoders map them with
-     different linear transforms (+ noise): image space P and text space Q.
-     each space has M learnable anchors. a point's relative representation is
-     its softmax-normalised similarity to the anchors (M-dim). we move ONLY the
-     anchors to make paired relative representations coincide.               */
-  var M = 3, N_MIN = 6, N_MAX = 14, SIG = 0.55;
-  var concepts = [], P = [], Q = [], A = [], B = [];
-  var TA = rot(0.35, 1.0, 0.0), TB = rot(-1.1, 0.92, 0.18); /* text space flipped a bit */
-  function rot(th, sc, shear) {
-    var c = Math.cos(th) * sc, s = Math.sin(th) * sc;
-    return [c + shear * s, -s, s, c - shear * s];
+  /* modalities, in arrival order. `at` = months since deployment (irregular on purpose). */
+  var MODS = [
+    { name: "radiograph", icon: "image",  at: 0,  out: "knee OA grade 2" },
+    { name: "ECG",        icon: "wave",   at: 3,  out: "sinus rhythm, 72 bpm" },
+    { name: "handoff speech", icon: "bars", at: 4, out: "stable overnight" },
+    { name: "nursing notes", icon: "lines", at: 9, out: "pain 3/10, ambulating" },
+    { name: "pathology",  icon: "cells",  at: 14, out: "benign, margins clear" }
+  ];
+  var T_MAX = 16;
+  var arrived = 0;        /* how many have arrived */
+  var anim = [];          /* per-modality animation progress 0..1 */
+  var tokens = [];        /* dots travelling along links */
+  var typed = [];         /* chars typed per modality */
+  function reset() { arrived = 0; anim = []; tokens = []; typed = []; }
+  function arrive() {
+    if (arrived >= MODS.length) { reset(); }
+    anim.push(0); typed.push(0); arrived++;
   }
-  function apply(T, v, noise) {
-    return { x: T[0] * v.x + T[1] * v.y + (Math.random() - 0.5) * noise,
-             y: T[2] * v.x + T[3] * v.y + (Math.random() - 0.5) * noise };
-  }
-  function addConcept() {
-    var c = { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6 };
-    concepts.push(c);
-    P.push(apply(TA, c, 0.12));
-    Q.push(apply(TB, c, 0.12));
-  }
-  function randAnchor() { return { x: (Math.random() - 0.5) * 1.6, y: (Math.random() - 0.5) * 1.6 }; }
-  function init() {
-    concepts = []; P = []; Q = []; A = []; B = [];
-    for (var i = 0; i < N_MIN; i++) addConcept();
-    for (var j = 0; j < M; j++) { A.push(randAnchor()); B.push(randAnchor()); }
-  }
-  function rel(pt, anchors) {
-    var out = [], sum = 0;
-    for (var j = 0; j < anchors.length; j++) {
-      var dx = pt.x - anchors[j].x, dy = pt.y - anchors[j].y;
-      var v = Math.exp(-(dx * dx + dy * dy) / (2 * SIG * SIG));
-      out.push(v); sum += v;
-    }
-    for (var k = 0; k < out.length; k++) out[k] /= (sum || 1);
-    return out;
-  }
-  function d2(a, b) { var t = 0; for (var k = 0; k < a.length; k++) t += (a[k] - b[k]) * (a[k] - b[k]); return t; }
-  function lse(a) { var m = Math.max.apply(null, a), t = 0; for (var i = 0; i < a.length; i++) t += Math.exp(a[i] - m); return m + Math.log(t); }
-  var TAU = 0.02;
-  /* symmetric InfoNCE over the pairs: pull each pair together, push non-pairs apart.
-     (a plain pairwise distance would let the anchors collapse to a trivial solution.) */
-  function loss() {
-    var n = P.length, R = [], T = [], L = 0, i, j;
-    for (i = 0; i < n; i++) { R.push(rel(P[i], A)); T.push(rel(Q[i], B)); }
-    for (i = 0; i < n; i++) {
-      var row = [], col = [];
-      for (j = 0; j < n; j++) { row.push(-d2(R[i], T[j]) / TAU); col.push(-d2(R[j], T[i]) / TAU); }
-      L += lse(row) - row[i] + lse(col) - col[i];
-    }
-    return L / (2 * n);
-  }
-  function matched() {
-    var n = P.length, R = [], T = [], ok = 0, i, j;
-    for (i = 0; i < n; i++) { R.push(rel(P[i], A)); T.push(rel(Q[i], B)); }
-    for (i = 0; i < n; i++) {
-      var best = 0, bd = Infinity;
-      for (j = 0; j < n; j++) { var d = d2(R[i], T[j]); if (d < bd) { bd = d; best = j; } }
-      if (best === i) ok++;
-    }
-    return ok;
-  }
-  var EPS = 1e-3, LR = 0.05;
-  function step() {
-    var base = loss(), sets = [A, B];
-    var grads = [];
-    for (var s = 0; s < 2; s++) {
-      for (var j = 0; j < M; j++) {
-        var an = sets[s][j];
-        an.x += EPS; var gx = (loss() - base) / EPS; an.x -= EPS;
-        an.y += EPS; var gy = (loss() - base) / EPS; an.y -= EPS;
-        grads.push([an, gx, gy]);
-      }
-    }
-    for (var g = 0; g < grads.length; g++) {
-      var a = grads[g][0];
-      a.x -= LR * grads[g][1]; a.y -= LR * grads[g][2];
-      a.x = Math.max(-1.1, Math.min(1.1, a.x)); a.y = Math.max(-1.1, Math.min(1.1, a.y));
-    }
-    return base;
-  }
-  function addPair() {
-    if (P.length >= N_MAX) { init(); return; }
-    addConcept();
-  }
-  canvas.addEventListener("click", addPair);
-  init();
+  canvas.addEventListener("click", arrive);
+  reset();
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
@@ -203,104 +137,177 @@
   window.addEventListener("resize", resize);
   resize();
 
-  /* geometry helpers */
-  function toPanel(pt, panel) { return { x: panel.cx + pt.x * panel.r, y: panel.cy + pt.y * panel.r }; }
-  function bary(r, tri) { /* M=3 relative coords -> point in triangle */
-    return { x: r[0] * tri[0].x + r[1] * tri[1].x + r[2] * tri[2].x,
-             y: r[0] * tri[0].y + r[1] * tri[1].y + r[2] * tri[2].y };
+  function ease(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+  function text(str, x, y, opts) {
+    opts = opts || {};
+    ctx.font = (opts.size || 10) + "px " + MONO;
+    ctx.fillStyle = opts.color || pal.faint;
+    ctx.textAlign = opts.align || "left";
+    ctx.textBaseline = opts.base || "middle";
+    ctx.globalAlpha = opts.alpha == null ? 1 : opts.alpha;
+    ctx.fillText(str, x, y);
+    ctx.globalAlpha = 1;
   }
-  function diamond(x, y, s) {
-    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   }
-  function label(txt, x, y, align) {
-    ctx.font = "10px " + (getComputedStyle(root).getPropertyValue("--mono") || "monospace");
-    ctx.fillStyle = pal.faint; ctx.textAlign = align || "left"; ctx.textBaseline = "top";
-    ctx.fillText(txt, x, y);
+  /* tiny glyphs, drawn inside a 16x16 box centred at (x,y) */
+  function icon(kind, x, y, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+    var s = 7;
+    if (kind === "image") {
+      ctx.strokeRect(x - s, y - s, 2 * s, 2 * s);
+      ctx.beginPath(); ctx.moveTo(x - s + 2, y + s - 2); ctx.lineTo(x - 1, y - 1); ctx.lineTo(x + 2, y + 2); ctx.lineTo(x + 4, y); ctx.lineTo(x + s - 2, y + s - 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 3, y - 3.5, 1.3, 0, 2 * Math.PI); ctx.fill();
+    } else if (kind === "wave") {
+      ctx.beginPath(); ctx.moveTo(x - s, y);
+      ctx.lineTo(x - 4, y); ctx.lineTo(x - 2.5, y - 5); ctx.lineTo(x - 0.5, y + 6); ctx.lineTo(x + 1.5, y - 2); ctx.lineTo(x + 3, y); ctx.lineTo(x + s, y);
+      ctx.stroke();
+    } else if (kind === "bars") {
+      var hs = [3, 6, 9, 5, 7, 3];
+      for (var i = 0; i < hs.length; i++) { var bx = x - s + 1 + i * 2.6; ctx.beginPath(); ctx.moveTo(bx, y - hs[i] / 2); ctx.lineTo(bx, y + hs[i] / 2); ctx.stroke(); }
+    } else if (kind === "lines") {
+      for (var l = 0; l < 4; l++) { ctx.beginPath(); ctx.moveTo(x - s, y - 5 + l * 3.4); ctx.lineTo(x + (l === 3 ? 1 : s), y - 5 + l * 3.4); ctx.stroke(); }
+    } else if (kind === "cells") {
+      var cs = [[-4, -3, 3.2], [3, -4, 2.4], [1, 3, 3.4], [-5, 4, 2.0]];
+      for (var c = 0; c < cs.length; c++) { ctx.beginPath(); ctx.arc(x + cs[c][0], y + cs[c][1], cs[c][2], 0, 2 * Math.PI); ctx.stroke(); }
+    }
   }
 
-  var shownLoss = 1;
-  function frame() {
+  var lastTs = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
     var rect = canvas.getBoundingClientRect();
     var w = rect.width, h = rect.height;
-    var narrow = w < 560;
-    var pad = 18, gap = 14;
-    var pw = (w - pad * 2 - gap * 2) / 3;
-    var ph = h - pad * 2 - 22;
-    var r = Math.min(pw, ph) * 0.42;
-    var cy = pad + 22 + ph / 2;
-    var left  = { cx: pad + pw / 2,               cy: cy, r: r };
-    var mid   = { cx: pad + pw + gap + pw / 2,    cy: cy, r: r };
-    var right = { cx: pad + 2 * (pw + gap) + pw / 2, cy: cy, r: r };
-
-    if (!reduced) { for (var it = 0; it < 2; it++) shownLoss = step(); }
-    else shownLoss = loss();
-
+    var narrow = w < 600;
     ctx.clearRect(0, 0, w, h);
 
-    /* panel labels */
-    label(narrow ? "image" : "image space · frozen", left.cx, pad, "center");
-    label(narrow ? "relative" : "relative space", mid.cx, pad, "center");
-    label(narrow ? "text" : "text space · frozen", right.cx, pad, "center");
+    /* geometry */
+    var padX = 18, axisY = h - 26;
+    var encX = padX + (narrow ? 14 : 24);          /* encoder column x (icon centre) */
+    var encW = narrow ? 30 : 150;                  /* width reserved for encoder column */
+    var lmW = narrow ? 86 : 120, lmH = narrow ? 64 : 76;
+    var lmX = padX + encW + (narrow ? 28 : 64);
+    var lmY = (axisY - 20) / 2 - lmH / 2;
+    var lmCX = lmX + lmW / 2, lmCY = lmY + lmH / 2;
+    var outX = lmX + lmW + (narrow ? 18 : 30);
+    var slotTop = 22, slotBottom = axisY - 22;
+    var slotH = (slotBottom - slotTop) / MODS.length;
 
-    /* frozen point clouds */
-    var sets = [[P, A, left], [Q, B, right]];
-    for (var s = 0; s < 2; s++) {
-      var pts = sets[s][0], anc = sets[s][1], pan = sets[s][2];
-      /* soft frame */
-      ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
-      ctx.strokeRect(pan.cx - pan.r * 1.18, pan.cy - pan.r * 1.18, pan.r * 2.36, pan.r * 2.36);
-      /* anchor influence rings */
-      for (var j = 0; j < M; j++) {
-        var ap = toPanel(anc[j], pan);
-        ctx.beginPath(); ctx.arc(ap.x, ap.y, SIG * pan.r, 0, 2 * Math.PI);
-        ctx.strokeStyle = pal.accent; ctx.globalAlpha = 0.12; ctx.stroke(); ctx.globalAlpha = 1;
-      }
-      /* points */
-      for (var i = 0; i < pts.length; i++) {
-        var pp = toPanel(pts[i], pan);
-        ctx.beginPath(); ctx.arc(pp.x, pp.y, 2.6, 0, 2 * Math.PI);
-        ctx.fillStyle = pal.ink; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
-      }
-      /* anchors */
-      for (var j2 = 0; j2 < M; j2++) {
-        var ap2 = toPanel(anc[j2], pan);
-        diamond(ap2.x, ap2.y, 5); ctx.fillStyle = pal.accent; ctx.fill();
-      }
+    /* advance animation */
+    for (var a = 0; a < anim.length; a++) if (anim[a] < 1) anim[a] = Math.min(1, anim[a] + dt * 0.9);
+    for (var t = 0; t < typed.length; t++) if (anim[t] >= 1 && typed[t] < MODS[t].out.length) typed[t] += dt * 22;
+
+    /* timeline axis */
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padX, axisY); ctx.lineTo(w - padX, axisY); ctx.stroke();
+    text("deployment", padX, axisY + 11, { size: 9, base: "top" });
+    text("months →", w - padX, axisY + 11, { size: 9, base: "top", align: "right" });
+    for (var m = 0; m < arrived; m++) {
+      var tx = padX + (MODS[m].at / T_MAX) * (w - 2 * padX);
+      var al = ease(Math.min(1, anim[m] * 2));
+      ctx.beginPath(); ctx.moveTo(tx, axisY - 5 * al); ctx.lineTo(tx, axisY + 5 * al);
+      ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.globalAlpha = al; ctx.stroke(); ctx.globalAlpha = 1;
+      if (!narrow) text("+" + MODS[m].at + "mo", tx, axisY - 9, { size: 9, align: "center", base: "bottom", color: pal.accent, alpha: al });
     }
 
-    /* relative space: triangle whose vertices are the anchors' identities */
-    var tri = [
-      { x: mid.cx,            y: mid.cy - mid.r * 1.05 },
-      { x: mid.cx + mid.r * 1.0, y: mid.cy + mid.r * 0.7 },
-      { x: mid.cx - mid.r * 1.0, y: mid.cy + mid.r * 0.7 }
-    ];
-    ctx.beginPath(); ctx.moveTo(tri[0].x, tri[0].y); ctx.lineTo(tri[1].x, tri[1].y); ctx.lineTo(tri[2].x, tri[2].y); ctx.closePath();
-    ctx.strokeStyle = pal.line; ctx.lineWidth = 1; ctx.stroke();
-    for (var v = 0; v < 3; v++) { diamond(tri[v].x, tri[v].y, 4); ctx.fillStyle = pal.accent; ctx.fill(); }
+    /* language model block (never changes) */
+    ctx.fillStyle = pal.raise; roundRect(lmX, lmY, lmW, lmH, 6); ctx.fill();
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.6; roundRect(lmX, lmY, lmW, lmH, 6); ctx.stroke();
+    text("language", lmCX, lmCY - 9, { size: 11, align: "center", color: pal.ink });
+    text("model", lmCX, lmCY + 4, { size: 11, align: "center", color: pal.ink });
+    text("· frozen ·", lmCX, lmCY + 19, { size: 9, align: "center" });
+    /* lock glyph */
+    ctx.strokeStyle = pal.faint; ctx.lineWidth = 1.2;
+    ctx.strokeRect(lmX + lmW - 16, lmY + 7, 8, 6); ctx.beginPath(); ctx.arc(lmX + lmW - 12, lmY + 7, 3, Math.PI, 0); ctx.stroke();
 
-    for (var i2 = 0; i2 < P.length; i2++) {
-      var ri = bary(rel(P[i2], A), tri), ti = bary(rel(Q[i2], B), tri);
-      /* residual between the pair */
-      ctx.beginPath(); ctx.moveTo(ri.x, ri.y); ctx.lineTo(ti.x, ti.y);
-      ctx.strokeStyle = pal.accent; ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
-      /* image: filled, text: hollow */
-      ctx.beginPath(); ctx.arc(ri.x, ri.y, 3, 0, 2 * Math.PI); ctx.fillStyle = pal.ink; ctx.fill();
-      ctx.beginPath(); ctx.arc(ti.x, ti.y, 3.2, 0, 2 * Math.PI); ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2; ctx.stroke();
+    /* encoders + links */
+    for (var i = 0; i < MODS.length; i++) {
+      var sy = slotTop + slotH * (i + 0.5);
+      if (i >= arrived) {
+        /* not yet arrived: faint placeholder slot */
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(encX, sy, 11, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+        continue;
+      }
+      var pr = ease(anim[i]);
+      var slide = (1 - pr) * -18;
+      /* encoder */
+      ctx.globalAlpha = pr;
+      ctx.fillStyle = pal.raise; ctx.beginPath(); ctx.arc(encX + slide, sy, 13, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = pal.soft; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(encX + slide, sy, 13, 0, 2 * Math.PI); ctx.stroke();
+      icon(MODS[i].icon, encX + slide, sy, pal.ink);
+      if (!narrow) {
+        text(MODS[i].name, encX + 21 + slide, sy - 6, { size: 10, color: pal.ink });
+        text("encoder · frozen", encX + 21 + slide, sy + 7, { size: 9 });
+      }
+      ctx.globalAlpha = 1;
+      /* link: drawn progressively from encoder to the model's left edge */
+      var x0 = padX + encW + 2, x1 = lmX;
+      var y1 = lmY + lmH * ((i + 0.5) / MODS.length);
+      var lp = Math.max(0, Math.min(1, (anim[i] - 0.35) / 0.65));
+      if (lp > 0) {
+        var cx1 = x0 + (x1 - x0) * 0.5, ex = x0 + (x1 - x0) * lp, ey = sy + (y1 - sy) * ease(lp);
+        ctx.strokeStyle = pal.soft; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, sy);
+        /* sample the bezier up to lp */
+        for (var q = 1; q <= 24; q++) {
+          var u = (q / 24) * lp, mu = 1 - u;
+          var bx = mu * mu * x0 + 2 * mu * u * cx1 + u * u * x1;
+          var by = mu * mu * sy + 2 * mu * u * ((sy + y1) / 2) + u * u * y1;
+          ctx.lineTo(bx, by);
+        }
+        ctx.stroke();
+        /* adapter: the only thing that learns on this link */
+        if (lp >= 1) {
+          var ax = 0.25 * x0 + 0.5 * cx1 + 0.25 * x1, ay = 0.25 * sy + 0.5 * ((sy + y1) / 2) + 0.25 * y1;
+          ctx.beginPath(); ctx.moveTo(ax, ay - 4.5); ctx.lineTo(ax + 4.5, ay); ctx.lineTo(ax, ay + 4.5); ctx.lineTo(ax - 4.5, ay); ctx.closePath();
+          ctx.fillStyle = pal.accent; ctx.fill();
+          /* token flow */
+          if (!reduced && Math.random() < 0.06) tokens.push({ i: i, u: 0 });
+        }
+      }
+    }
+    /* tokens */
+    for (var k = tokens.length - 1; k >= 0; k--) {
+      var tk = tokens[k]; tk.u += dt * 0.55;
+      if (tk.u >= 1) { tokens.splice(k, 1); continue; }
+      var ii = tk.i, sy2 = slotTop + slotH * (ii + 0.5);
+      var X0 = padX + encW + 2, X1 = lmX, Y1 = lmY + lmH * ((ii + 0.5) / MODS.length), CX = X0 + (X1 - X0) * 0.5;
+      var u2 = tk.u, m2 = 1 - u2;
+      var px = m2 * m2 * X0 + 2 * m2 * u2 * CX + u2 * u2 * X1;
+      var py = m2 * m2 * sy2 + 2 * m2 * u2 * ((sy2 + Y1) / 2) + u2 * u2 * Y1;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, 2 * Math.PI); ctx.fillStyle = pal.accent; ctx.globalAlpha = 0.8; ctx.fill(); ctx.globalAlpha = 1;
     }
 
-    /* arrows hinting "only anchors move" */
-    label("▸", left.cx + left.r * 1.18 + 3, cy - 6, "left");
-    label("◂", right.cx - right.r * 1.18 - 3, cy - 6, "right");
+    /* output: one line per connected modality, typed out */
+    var outY0 = lmCY - (arrived - 1) * 8;
+    ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+    if (arrived > 0) { ctx.beginPath(); ctx.moveTo(lmX + lmW, lmCY); ctx.lineTo(outX - 8, lmCY); ctx.stroke(); }
+    for (var o = 0; o < arrived; o++) {
+      var n = Math.floor(typed[o]);
+      if (n <= 0) continue;
+      var line = MODS[o].out.slice(0, n) + (n < MODS[o].out.length ? "▍" : "");
+      var oy = narrow ? axisY - 36 + o * 0 : Math.max(outY0 + o * 16, 20);
+      if (narrow && o !== arrived - 1) continue;      /* narrow: show only the latest line */
+      text(line, outX, oy, { size: narrow ? 10 : 11, color: pal.ink });
+    }
 
-    if (readout) readout.textContent = P.length + " pairs · retrieved " + matched() + "/" + P.length;
+    if (readout) readout.textContent = arrived + " of " + MODS.length + " modalities connected";
     if (!reduced) requestAnimationFrame(frame);
   }
 
   if (reduced) {
-    for (var k0 = 0; k0 < 150; k0++) step();
-    frame();
+    while (arrived < MODS.length) arrive();
+    for (var z = 0; z < anim.length; z++) { anim[z] = 1; typed[z] = MODS[z].out.length; }
+    requestAnimationFrame(function (ts) { lastTs = ts; frame(ts); });
   } else {
-    setInterval(addPair, 5000);
+    arrive();
+    setInterval(arrive, 4200);
     requestAnimationFrame(frame);
   }
 })();

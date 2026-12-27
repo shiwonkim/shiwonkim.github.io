@@ -36,8 +36,8 @@ hero:
 figure:
   show: true
   caption: >-
-    fig. 1 — two frozen encoders, image and text, embed the same concepts differently.
-    only the anchors (◆) learn; paired points meet in the shared relative space. click to add a pair.
+    fig. 1 — modalities arrive one at a time, months apart. each plugs into the same frozen
+    language model through a small adapter (◆); earlier connections stay untouched. click to add the next one.
 
 research:
   pillars:
