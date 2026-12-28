@@ -84,7 +84,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   margin: 0 auto;
   padding: 0 24px;
   display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);   /* 300px content + 24px padding each side + borders */
+  grid-template-columns: 290px minmax(0, 1fr);   /* 232px content + 42/16 padding; narrower rail, wider main */
   gap: 56px;
 }
 
@@ -96,7 +96,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 56px 16px 40px 44px;   /* text stays put: column shifted left 20px, left padding +20, right padding -8 */
+  padding: 56px 16px 40px 42px;   /* column shifted left 20px; left padding +20 keeps the text in place */
   margin-left: -20px;
   background: var(--bg-raise);
   border-left: 1px solid var(--line);
@@ -117,7 +117,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .rail-name {
   font-family: var(--serif);
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -195,11 +195,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rail-links { gap: 6px; }
 .rail-links a {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--ink);
   border: 1px solid var(--line);
   background: var(--bg);
-  padding: 5px 11px;
+  padding: 4px 8px;
 }
 .rail-links a:hover { color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
 .rail-email {
@@ -250,7 +250,7 @@ section:first-child { border-top: none; padding-top: 0; }
 }
 .hero-lede {
   margin-top: 22px;
-  max-width: 58ch;
+  max-width: 64ch;
   color: var(--ink);
   font-size: 1.05rem;
   line-height: 1.7;
