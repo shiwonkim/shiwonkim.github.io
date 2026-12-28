@@ -195,12 +195,14 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rail-links { gap: 8px; }
 .rail-links a {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px;
+  min-width: 30px; height: 30px;
+  padding: 0 7px;
   color: var(--ink);
   border: 1px solid var(--line);
   background: var(--bg);
 }
 .rail-links a svg { display: block; }
+.rail-cv { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; }
 .rail-links a:hover { color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
 .rail-email {
   font-family: var(--mono);
