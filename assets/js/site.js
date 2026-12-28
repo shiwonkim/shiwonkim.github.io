@@ -211,7 +211,7 @@
   function ease(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
   function text(str, x, y, opts) {
     opts = opts || {};
-    ctx.font = (opts.size || 10) + "px " + MONO;
+    ctx.font = (opts.size || 11) + "px " + MONO;
     ctx.fillStyle = opts.color || pal.faint;
     ctx.textAlign = opts.align || "left";
     ctx.textBaseline = opts.base || "middle";
@@ -228,7 +228,7 @@
   }
   /* tiny glyphs, drawn inside a 16x16 box centred at (x,y) */
   function icon(kind, x, y, color) {
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5; ctx.lineCap = "round";
     var s = 7;
     if (kind === "image") {
       ctx.strokeRect(x - s, y - s, 2 * s, 2 * s);
@@ -282,13 +282,13 @@
       var tx = padX + (MODS[m].at / T_MAX) * (w - 2 * padX);
       var al = ease(Math.min(1, anim[m] * 2));
       ctx.beginPath(); ctx.moveTo(tx, axisY - 5 * al); ctx.lineTo(tx, axisY + 5 * al);
-      ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.globalAlpha = al; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.globalAlpha = al; ctx.stroke(); ctx.globalAlpha = 1;
       if (!narrow) text("+" + MODS[m].at + "mo", tx, axisY - 9, { size: 9, align: "center", base: "bottom", color: pal.accent, alpha: al });
     }
 
     /* language model block (never changes) */
     ctx.fillStyle = pal.raise; roundRect(lmX, lmY, lmW, lmH, 6); ctx.fill();
-    ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.6; roundRect(lmX, lmY, lmW, lmH, 6); ctx.stroke();
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 2; roundRect(lmX, lmY, lmW, lmH, 6); ctx.stroke();
     text("language", lmCX, lmCY - 9, { size: 11, align: "center", color: pal.ink });
     text("model", lmCX, lmCY + 4, { size: 11, align: "center", color: pal.ink });
     text("· frozen ·", lmCX, lmCY + 19, { size: 9, align: "center" });
@@ -310,7 +310,7 @@
       /* encoder */
       ctx.globalAlpha = pr;
       ctx.fillStyle = pal.raise; ctx.beginPath(); ctx.arc(encX + slide, sy, 13, 0, 2 * Math.PI); ctx.fill();
-      ctx.strokeStyle = pal.soft; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(encX + slide, sy, 13, 0, 2 * Math.PI); ctx.stroke();
+      ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(encX + slide, sy, 13, 0, 2 * Math.PI); ctx.stroke();
       icon(MODS[i].icon, encX + slide, sy, pal.ink);
       if (!narrow) {
         text(MODS[i].name, encX + 21 + slide, sy - 6, { size: 10, color: pal.ink });

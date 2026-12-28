@@ -17,8 +17,8 @@ hero:
       introduces a new monitoring device, or begins collecting cases of a new disease. Each addition
       arrives at an unpredictable time, with <strong>few labels and little paired data</strong>, and
       breaks the assumption behind standard training: that data for every task and modality is
-      available at once. I build models that keep learning under exactly those constraints,
-      without retraining from scratch.
+      available at once. I build models that <strong>keep learning under exactly those constraints</strong>,
+      without retraining from scratch, through <strong>continual learning</strong>, <strong>few-shot learning</strong>, and <strong>multimodal alignment</strong>.
     - >-
       I am a research assistant at the Medical Informatics Collaboration Unit of
       <a href="https://yuhs.severance.healthcare/yuhs-en/index.do" target="_blank" rel="noopener">Yonsei University Health System</a>.
