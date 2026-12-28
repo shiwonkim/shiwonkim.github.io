@@ -49,6 +49,7 @@
 
   /* ---------- topic filter (per section) ---------- */
   document.querySelectorAll(".pub-section").forEach(function (sec) {
+    if (sec.closest("#research-page")) return;
     var pubs = Array.prototype.slice.call(sec.querySelectorAll(".pub, .card"));
     var rowTags = Array.prototype.slice.call(sec.querySelectorAll(".tag-row .tag:not(.tag-clear)"));
     var clearBtn = sec.querySelector(".tag-clear");
@@ -84,6 +85,68 @@
     });
     apply();
   });
+
+  /* ---------- research page: type tabs + multi-tag filter ---------- */
+  var rp = document.getElementById("research-page");
+  if (rp) {
+    var rItems = Array.prototype.slice.call(rp.querySelectorAll(".pub"));
+    var rYears = Array.prototype.slice.call(rp.querySelectorAll(".year-block"));
+    var rCount = rp.querySelector("[data-count]");
+    var rClear = rp.querySelector(".tag-clear");
+    var rEmpty = rp.querySelector(".empty-note");
+    var rType = "";
+    var rTags = [];
+    try {
+      var q = new URLSearchParams(window.location.search).get("type");
+      if (q === "publication" || q === "paper") rType = "paper";
+      else if (q === "project") rType = "project";
+    } catch (e) {}
+
+    function rApply() {
+      var n = 0;
+      rItems.forEach(function (p) {
+        var tags = (p.getAttribute("data-tags") || "").split(" ");
+        var okType = !rType || p.getAttribute("data-type") === rType;
+        var okTags = rTags.every(function (t) { return tags.indexOf(t) !== -1; });
+        var hit = okType && okTags;
+        p.classList.toggle("hidden", !hit);
+        if (hit) n++;
+      });
+      rYears.forEach(function (y) {
+        var any = y.querySelector(".pub:not(.hidden)");
+        y.hidden = !any;
+      });
+      rp.querySelectorAll(".type-tab").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-type") === rType);
+      });
+      rp.querySelectorAll(".tag").forEach(function (t) {
+        t.classList.toggle("active", rTags.indexOf(t.getAttribute("data-tag")) !== -1);
+      });
+      if (rClear) rClear.hidden = rTags.length === 0;
+      if (rEmpty) rEmpty.hidden = n > 0;
+      if (rCount) {
+        var label = rType === "paper" ? "publications" : rType === "project" ? "projects" : "items";
+        rCount.textContent = n + " of " + rItems.length + " " + label +
+          (rTags.length ? " · #" + rTags.map(function (t) { return t.replace(/-/g, " "); }).join(" #") : "");
+      }
+    }
+    rp.addEventListener("click", function (e) {
+      var tb = e.target.closest(".type-tab");
+      if (tb) { rType = tb.getAttribute("data-type") || ""; rApply(); return; }
+      var t = e.target.closest(".tag");
+      if (!t) return;
+      e.preventDefault();
+      var tag = t.getAttribute("data-tag") || "";
+      if (!tag) { rTags = []; }
+      else {
+        var i = rTags.indexOf(tag);
+        if (i === -1) rTags.push(tag); else rTags.splice(i, 1);
+      }
+      rApply();
+      if (t.closest(".pub")) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    rApply();
+  }
 
   /* ---------- fig. 1 : modalities arriving over time, joining one frozen language model ---------- */
   var canvas = document.getElementById("fig1");

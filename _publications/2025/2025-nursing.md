@@ -1,7 +1,7 @@
 ---
 title:          "Multimodal Nursing Foundation Model for Automated Handoffs and Documentation"
 date:           2025-07-03
-selected:       false
+selected:       true
 type:           project
 tags:           ["# multimodal", "# large language models", "# clinical data"]
 pub:            "Multi-institutional project — Medical Informatics Collaboration Unit, Yonsei University Health System"

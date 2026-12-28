@@ -5,6 +5,8 @@ cd /Users/shiwonkim/Documents/GitHub/shiwonkim.github.io
 export PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH"
 bundle exec jekyll build 2>&1 | grep -v "warning\|You can add"
 for f in _site/index.html _site/404.html; do
-  sed -i '' -e 's#href="/assets/#href="assets/#g' -e 's#src="/assets/#src="assets/#g' -e 's#href="/uploads/#href="uploads/#g' "$f"
+  sed -i '' -e 's#href="/assets/#href="assets/#g' -e 's#src="/assets/#src="assets/#g' -e 's#href="/uploads/#href="uploads/#g' -e 's#href="/research/#href="research/index.html#g' "$f"
 done
+f=_site/research/index.html
+sed -i '' -e 's#href="/assets/#href="../assets/#g' -e 's#src="/assets/#src="../assets/#g' -e 's#href="/uploads/#href="../uploads/#g' -e 's#href="/"#href="../index.html"#g' "$f"
 echo "preview ready: file:///Users/shiwonkim/Documents/GitHub/shiwonkim.github.io/_site/index.html"

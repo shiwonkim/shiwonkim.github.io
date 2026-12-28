@@ -1,7 +1,7 @@
 ---
 title:          "Robust Medical Image Classification Against Data Contamination and Poisoning"
 date:           2024-08-01
-selected:       false
+selected:       true
 type:           project
 tags:           ["# medical imaging", "# data poisoning", "# neural collapse"]
 pub:            "2024 Yonsei Digital Healthcare Cybersecurity Competition"

@@ -3,6 +3,7 @@
   params: id, eyebrow, heading, kind ("publication" | "project"), note (optional footer)
 {%- endcomment -%}
 {%- assign items = site.publications | where: "type", include.kind | sort: "date" | reverse -%}
+{%- if include.selected_only -%}{%- assign items = items | where: "selected", true -%}{%- endif -%}
 {%- assign all_tags = "" -%}
 {%- for item in items -%}
   {%- for tag in item.tags -%}
@@ -42,7 +43,8 @@
     {%- endfor %}
   </div>
   {%- endif %}
-  {%- if include.note %}
-  <p class="foot-note">{{ include.note }}</p>
-  {%- endif %}
+  <div class="sec-foot">
+    {%- if include.note %}<p class="foot-note">{{ include.note }}</p>{%- endif %}
+    {%- if include.more %}<a class="more-link" href="{{ include.more | relative_url }}">{{ include.more_label | default: "View all" }} →</a>{%- endif %}
+  </div>
 </section>

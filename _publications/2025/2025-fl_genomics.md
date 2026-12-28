@@ -1,7 +1,7 @@
 ---
 title:          "Federated Learning with Homomorphic Encryption for Privacy-Preserving Multi-Institutional Genomics"
 date:           2025-07-02
-selected:       false
+selected:       true
 type:           project
 tags:           ["# federated learning", "# privacy", "# genomics"]
 pub:            "Joint project with Seoul National University and CryptoLab — Yonsei University Health System"

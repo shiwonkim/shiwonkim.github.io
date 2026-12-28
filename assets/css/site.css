@@ -534,6 +534,61 @@ footer {
 .card .pub-tags { margin-top: auto; padding-top: 14px; }
 .card .pub-links { margin-top: 10px; }
 
+/* ============ research page ============ */
+.rail-back {
+  margin-top: 28px;
+  width: fit-content;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.rail-back:hover { color: var(--accent-ink); text-decoration: none; }
+.filter-panel { margin-top: 28px; display: flex; flex-direction: column; gap: 8px; }
+.filter-panel .tag-row-label { margin-top: 10px; }
+.filter-panel .tag-row-label:first-child { margin-top: 0; }
+.type-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.type-tab {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.type-tab:hover { color: var(--ink); border-color: var(--ink-faint); }
+.type-tab.active { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.tag-col { margin: 0; }
+.year-block { margin-top: 28px; }
+.year-block[hidden] { display: none; }
+.year-head {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+.year-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.year-block .pub { grid-template-columns: 92px minmax(0, 1fr) 128px; }
+.sec-foot { margin-top: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.sec-foot .foot-note { margin-top: 0; }
+.more-link {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 1px;
+}
+.more-link:hover { text-decoration: none; color: var(--ink); border-color: var(--ink); }
+.empty-note { margin-top: 24px; font-family: var(--mono); font-size: 0.78rem; color: var(--ink-faint); }
+
 /* ============ responsive ============ */
 @media (max-width: 920px) {
   .shell { grid-template-columns: 1fr; gap: 0; }
@@ -546,6 +601,7 @@ footer {
   .pub-thumb { display: none; }
   .news-item { grid-template-columns: 64px minmax(0, 1fr); }
   .card-grid { grid-template-columns: 1fr; }
+  #research-page .rail-nav { display: none; }
 }
 
 .pub-links .soon { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-faint); }
