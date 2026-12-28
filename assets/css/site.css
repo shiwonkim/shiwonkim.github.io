@@ -179,6 +179,16 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .rail-nav a.active { color: var(--accent-ink); }
 .rail-nav a.active .tick { width: 40px; background: var(--accent); }
+.rail-nav a.rail-page {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.rail-nav a.rail-page .tick { background: var(--line); }
+.rail-nav a.rail-page .arrow { color: var(--accent); margin-left: 2px; }
+.rail-nav a.rail-page:hover { color: var(--accent-ink); }
+.rail-nav a.rail-page:hover .tick { width: 40px; background: var(--accent); }
 
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
 .rail-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }

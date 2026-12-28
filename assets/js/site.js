@@ -21,7 +21,7 @@
   });
 
   /* ---------- scrollspy ---------- */
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-nav a"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".rail-nav a:not(.rail-page)"));
   var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
   function onScroll() {
     var pos = window.scrollY + window.innerHeight * 0.35;
