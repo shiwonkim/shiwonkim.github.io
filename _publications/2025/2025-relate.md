@@ -5,7 +5,7 @@ selected:       true
 type:           publication
 tags:           ["# multimodal alignment", "# vision-language", "# pathology"]
 pub:            "Under review at IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)"
-venue_short:    "Preprint / TPAMI"
+venue_short:    "arXiv / TPAMI"
 venue_note:     "under review"
 abstract: >-
   Post-hoc multimodal alignment connects independently pretrained vision and language encoders while keeping them frozen, an alternative to joint pretraining when paired data are scarce.
@@ -17,4 +17,5 @@ authors:
   - JaeSeong Hong
   - Yu Rang Park#
 links:
+  Paper: https://arxiv.org/abs/2605.16834
 ---
