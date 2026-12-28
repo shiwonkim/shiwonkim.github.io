@@ -10,7 +10,7 @@
   --accent:    #0070D5;   /* DJI blue */
   --accent-ink:#0062BA;
   --accent-bg: #0070D514;
-  --serif: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;   /* headlines */
+  --serif: "Schibsted Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;   /* headlines */
   --sans:  "Inter", -apple-system, "Segoe UI", sans-serif;
   --mono:  "IBM Plex Mono", "SF Mono", Menlo, monospace;
 }
