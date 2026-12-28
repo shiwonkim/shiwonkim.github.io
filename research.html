@@ -3,7 +3,6 @@ layout: default
 permalink: /research/
 ---
 {%- assign p = site.data.profile -%}
-{%- assign email = p.email | replace: "@", "(at)" -%}
 {%- assign items = site.publications | sort: "date" | reverse -%}
 {%- assign all_tags = "" -%}
 {%- for item in items -%}
@@ -16,47 +15,13 @@ permalink: /research/
 {%- assign tag_list = all_tags | replace: "||", "|" | split: "|" | sort_natural -%}
 {%- assign by_year = items | group_by_exp: "item", "item.date | date: '%Y'" -%}
 
-<div class="shell" id="research-page">
+<div class="page-wide" id="research-page">
 
-  <aside class="rail">
-    {% if p.portrait -%}
-    <a href="{{ '/' | relative_url }}" class="rail-portrait"><img src="{{ p.portrait | relative_url }}" alt="Portrait of {{ p.primary_name }}" width="160" height="160"></a>
-    {%- endif %}
-    <div class="rail-name"><a href="{{ '/' | relative_url }}">{{ p.primary_name }}</a></div>
-    <p class="rail-role">
-      {{ p.tagline }}<br>
-      <span class="org">{{ p.affiliation }}</span>
-    </p>
-
-    <a class="rail-back" href="{{ '/' | relative_url }}">← Home</a>
-
-    <div class="filter-panel" aria-label="Filters">
-      <span class="tag-row-label">show</span>
-      <div class="type-tabs" role="group" aria-label="Filter by type">
-        <button class="type-tab active" data-type="">All</button>
-        <button class="type-tab" data-type="paper">Publications</button>
-        <button class="type-tab" data-type="project">Projects</button>
-      </div>
-      <span class="tag-row-label">topics</span>
-      <div class="tag-row tag-col" role="group" aria-label="Filter by topic">
-        {%- for t in tag_list -%}{%- if t != "" %}
-        <button class="tag" data-tag="{{ t | slugify }}">{{ t }}</button>
-        {%- endif -%}{%- endfor %}
-        <button class="tag tag-clear" data-tag="" hidden>× clear</button>
-      </div>
-    </div>
-
-    <div class="rail-foot">
-      <div class="rail-links">
-        {% if p.cv_link %}<a href="{{ p.cv_link | relative_url }}" target="_blank" rel="noopener">CV</a>{% endif %}
-        {% if p.gscholar %}<a href="https://scholar.google.com/citations?user={{ p.gscholar }}" target="_blank" rel="noopener">Scholar</a>{% endif %}
-        {% if p.github %}<a href="https://github.com/{{ p.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
-        {% if p.linkedin %}<a href="https://www.linkedin.com/in/{{ p.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
-      </div>
-      <span class="rail-email">{{ email }}</span>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">◐ theme</button>
-    </div>
-  </aside>
+  <header class="topbar">
+    <a class="topbar-home" href="{{ '/' | relative_url }}">← Home</a>
+    <a class="topbar-name" href="{{ '/' | relative_url }}">{{ p.primary_name }}</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">◐ theme</button>
+  </header>
 
   <main id="top">
     <section id="all-research" class="pub-section">
@@ -65,7 +30,27 @@ permalink: /research/
         <h2>All publications &amp; projects</h2>
         <span class="count" data-count></span>
       </div>
-      <p class="foot-note" style="margin-top:0">* equal contribution &nbsp;·&nbsp; † corresponding author &nbsp;·&nbsp; ★ featured on the home page</p>
+
+      <div class="filter-bar" aria-label="Filters">
+        <div class="filter-line">
+          <span class="tag-row-label">show</span>
+          <div class="type-tabs" role="group" aria-label="Filter by type">
+            <button class="type-tab active" data-type="">All</button>
+            <button class="type-tab" data-type="paper">Publications</button>
+            <button class="type-tab" data-type="project">Projects</button>
+          </div>
+        </div>
+        <div class="filter-line">
+          <span class="tag-row-label">topics</span>
+          <div class="tag-row" role="group" aria-label="Filter by topic">
+            {%- for t in tag_list -%}{%- if t != "" %}
+            <button class="tag" data-tag="{{ t | slugify }}">{{ t }}</button>
+            {%- endif -%}{%- endfor %}
+            <button class="tag tag-clear" data-tag="" hidden>× clear</button>
+          </div>
+        </div>
+      </div>
+      <p class="foot-note">* equal contribution &nbsp;·&nbsp; † corresponding author &nbsp;·&nbsp; ★ featured on the home page</p>
 
       {%- for year in by_year %}
       <div class="year-block" data-year="{{ year.name }}">
