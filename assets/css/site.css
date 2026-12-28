@@ -80,12 +80,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ============ shell ============ */
 .shell {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 24px;
   display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);   /* 300px content + 24px padding each side + borders */
-  gap: 56px;
+  grid-template-columns: 372px minmax(0, 1fr);   /* sidebar flush to the left edge: 300px content + 40/32 padding */
+  gap: 0;
 }
 
 /* ============ identity rail ============ */
@@ -96,9 +93,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 56px 24px 40px;
+  padding: 56px 32px 40px 40px;
   background: var(--bg-raise);
-  border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
 }
 .rail-portrait {
@@ -208,7 +204,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .theme-toggle:hover { color: var(--ink); border-color: var(--ink-faint); }
 
 /* ============ main column ============ */
-main { padding: 56px 0 80px; }
+main { max-width: 840px; margin: 0 auto; padding: 56px 40px 80px; }   /* 760px content, centred in the remaining space */
 section { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
 section:first-child { border-top: none; padding-top: 0; }
 .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
@@ -456,6 +452,7 @@ footer {
 @media (max-width: 920px) {
   .shell { grid-template-columns: 1fr; gap: 0; }
   .rail { position: static; height: auto; padding: 36px 24px 24px; border: none; border-bottom: 1px solid var(--line); }
+  main { padding: 40px 24px 64px; }
   .rail-nav { display: none; }
   .rail-portrait { width: 120px; height: 120px; margin-bottom: 18px; }
   .rail-foot { margin-top: 26px; }
