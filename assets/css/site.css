@@ -10,7 +10,7 @@
   --accent:    #0070D5;   /* DJI blue */
   --accent-ink:#0062BA;
   --accent-bg: #0070D514;
-  --serif: "Inter", -apple-system, "Segoe UI", sans-serif;   /* headlines: sans (DJI) */
+  --serif: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;   /* headlines */
   --sans:  "Inter", -apple-system, "Segoe UI", sans-serif;
   --mono:  "IBM Plex Mono", "SF Mono", Menlo, monospace;
 }
@@ -242,7 +242,7 @@ section:first-child { border-top: none; padding-top: 0; }
   font-weight: 600;
   font-size: clamp(2rem, 4.2vw, 3rem);
   line-height: 1.12;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   max-width: 21ch;
 }
