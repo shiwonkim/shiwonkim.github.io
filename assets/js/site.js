@@ -89,8 +89,9 @@
   /* ---------- research page: type tabs + multi-tag filter ---------- */
   var rp = document.getElementById("research-page");
   if (rp) {
-    var rItems = Array.prototype.slice.call(rp.querySelectorAll(".pub"));
+    var rItems = Array.prototype.slice.call(rp.querySelectorAll(".pub, .card"));
     var rYears = Array.prototype.slice.call(rp.querySelectorAll(".year-block"));
+    var rSections = Array.prototype.slice.call(rp.querySelectorAll(".r-section"));
     var rCount = rp.querySelector("[data-count]");
     var rClear = rp.querySelector(".tag-clear");
     var rEmpty = rp.querySelector(".empty-note");
@@ -113,8 +114,15 @@
         if (hit) n++;
       });
       rYears.forEach(function (y) {
-        var any = y.querySelector(".pub:not(.hidden)");
+        var any = y.querySelector(".pub:not(.hidden), .card:not(.hidden)");
         y.hidden = !any;
+      });
+      rSections.forEach(function (sec) {
+        var vis = sec.querySelectorAll(".pub:not(.hidden), .card:not(.hidden)").length;
+        var total = sec.querySelectorAll(".pub, .card").length;
+        sec.hidden = (!!rType && sec.getAttribute("data-type") !== rType) || vis === 0;
+        var c = sec.querySelector("[data-subcount]");
+        if (c) c.textContent = (rTags.length ? vis + " of " + total : total) + " item" + (total === 1 ? "" : "s");
       });
       rp.querySelectorAll(".type-tab").forEach(function (b) {
         b.classList.toggle("active", b.getAttribute("data-type") === rType);
@@ -143,7 +151,7 @@
         if (i === -1) rTags.push(tag); else rTags.splice(i, 1);
       }
       rApply();
-      if (t.closest(".pub")) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (t.closest(".pub, .card")) window.scrollTo({ top: 0, behavior: "smooth" });
     });
     rApply();
   }

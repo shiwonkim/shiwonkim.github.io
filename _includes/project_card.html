@@ -11,6 +11,7 @@
       <span class="card-cover-label">{{ first_tag }}</span>
     {%- endif -%}
     <span class="card-year">{{ item.date | date: "%Y" }}{% if item.venue_note %} · {{ item.venue_note }}{% endif %}</span>
+    {%- if item.selected and page.url == "/research/" %}<span class="card-sel">★</span>{% endif %}
   </div>
   <div class="card-body">
     <h3>{% if primary %}<a href="{{ primary }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>

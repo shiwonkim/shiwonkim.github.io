@@ -24,35 +24,42 @@ permalink: /research/
   </header>
 
   <main id="top">
-    <section id="all-research" class="pub-section">
-      <div class="sec-head">
-        <span class="eyebrow">Research</span>
-        <h2>All publications &amp; projects</h2>
-        <span class="count" data-count></span>
-      </div>
+    <div class="sec-head">
+      <span class="eyebrow">Research</span>
+      <h2>All publications &amp; projects</h2>
+      <span class="count" data-count></span>
+    </div>
 
-      <div class="filter-bar" aria-label="Filters">
-        <div class="filter-line">
-          <span class="tag-row-label">show</span>
-          <div class="type-tabs" role="group" aria-label="Filter by type">
-            <button class="type-tab active" data-type="">All</button>
-            <button class="type-tab" data-type="paper">Publications</button>
-            <button class="type-tab" data-type="project">Projects</button>
-          </div>
+    <div class="filter-bar" aria-label="Filters">
+      <div class="filter-line">
+        <span class="tag-row-label">show</span>
+        <div class="type-tabs" role="group" aria-label="Filter by type">
+          <button class="type-tab active" data-type="">All</button>
+          <button class="type-tab" data-type="paper">Publications</button>
+          <button class="type-tab" data-type="project">Projects</button>
         </div>
-        <div class="filter-line">
-          <span class="tag-row-label">topics</span>
-          <div class="tag-row" role="group" aria-label="Filter by topic">
-            {%- for t in tag_list -%}{%- if t != "" %}
-            <button class="tag" data-tag="{{ t | slugify }}">{{ t }}</button>
-            {%- endif -%}{%- endfor %}
-            <button class="tag tag-clear" data-tag="" hidden>× clear</button>
-          </div>
+      </div>
+      <div class="filter-line">
+        <span class="tag-row-label">topics</span>
+        <div class="tag-row" role="group" aria-label="Filter by topic">
+          {%- for t in tag_list -%}{%- if t != "" %}
+          <button class="tag" data-tag="{{ t | slugify }}">{{ t }}</button>
+          {%- endif -%}{%- endfor %}
+          <button class="tag tag-clear" data-tag="" hidden>× clear</button>
         </div>
+      </div>
+    </div>
+
+    {%- assign pubs = items | where: "type", "publication" -%}
+    {%- assign pubs_by_year = pubs | group_by_exp: "item", "item.date | date: '%Y'" -%}
+    <section id="r-publications" class="r-section" data-type="paper">
+      <div class="sec-head sub">
+        <span class="eyebrow">Publications</span>
+        <h2>Papers &amp; thesis</h2>
+        <span class="count" data-subcount></span>
       </div>
       <p class="foot-note">* equal contribution &nbsp;·&nbsp; † corresponding author &nbsp;·&nbsp; ★ featured on the home page</p>
-
-      {%- for year in by_year %}
+      {%- for year in pubs_by_year %}
       <div class="year-block" data-year="{{ year.name }}">
         <h3 class="year-head"><span>{{ year.name }}</span></h3>
         <div class="pub-list">
@@ -62,7 +69,28 @@ permalink: /research/
         </div>
       </div>
       {%- endfor %}
-      <p class="empty-note" hidden>nothing matches these filters.</p>
     </section>
+
+    {%- assign projs = items | where: "type", "project" -%}
+    {%- assign projs_by_year = projs | group_by_exp: "item", "item.date | date: '%Y'" -%}
+    <section id="r-projects" class="r-section" data-type="project">
+      <div class="sec-head sub">
+        <span class="eyebrow">Projects</span>
+        <h2>Studio &amp; course work</h2>
+        <span class="count" data-subcount></span>
+      </div>
+      {%- for year in projs_by_year %}
+      <div class="year-block" data-year="{{ year.name }}">
+        <h3 class="year-head"><span>{{ year.name }}</span></h3>
+        <div class="card-grid">
+          {%- for item in year.items %}
+          {% include project_card.html item=item %}
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
+    </section>
+
+    <p class="empty-note" hidden>nothing matches these filters.</p>
   </main>
 </div>
