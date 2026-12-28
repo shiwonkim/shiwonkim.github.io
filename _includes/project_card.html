@@ -1,0 +1,36 @@
+{%- assign item = include.item -%}
+{%- assign tagslugs = "" -%}
+{%- for tag in item.tags -%}{%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip -%}{%- assign slug = clean | slugify -%}{%- assign tagslugs = tagslugs | append: " " | append: slug -%}{%- endfor -%}
+{%- assign primary = item.links.Paper | default: item.links.Slides | default: item.links.Report | default: item.links.Code -%}
+<article class="card reveal" data-type="project" data-tags="{{ tagslugs | strip }}">
+  <div class="card-cover{% unless item.cover %} card-cover-empty{% endunless %}">
+    {%- if item.cover -%}
+      <img src="{{ item.cover | relative_url }}" alt="" loading="lazy">
+    {%- else -%}
+      {%- assign first_tag = item.tags | first | remove_first: "# " | remove_first: "#" | strip -%}
+      <span class="card-cover-label">{{ first_tag }}</span>
+    {%- endif -%}
+    <span class="card-year">{{ item.date | date: "%Y" }}{% if item.venue_note %} · {{ item.venue_note }}{% endif %}</span>
+  </div>
+  <div class="card-body">
+    <h3>{% if primary %}<a href="{{ primary }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
+    <p class="card-org">{{ item.pub }}</p>
+    {%- if item.abstract and item.abstract != "TBD" %}
+    <p class="card-desc">{{ item.abstract }}</p>
+    {%- endif %}
+    {%- if item.tags and item.tags.size > 0 %}
+    <div class="pub-tags">
+      {%- for tag in item.tags -%}{%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip %}
+      <button class="tag" data-tag="{{ clean | slugify }}">{{ clean }}</button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    {%- if item.links and item.links.size > 0 %}
+    <div class="pub-links">
+      {%- for link in item.links -%}
+        <a href="{{ link[1] }}" target="_blank" rel="noopener">[{{ link[0] | downcase }}]</a>
+      {%- endfor -%}
+    </div>
+    {%- endif %}
+  </div>
+</article>

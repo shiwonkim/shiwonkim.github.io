@@ -29,11 +29,19 @@
   </div>
   {%- endif %}
 
+  {%- if include.kind == "project" %}
+  <div class="card-grid">
+    {%- for item in items %}
+    {% include project_card.html item=item %}
+    {%- endfor %}
+  </div>
+  {%- else %}
   <div class="pub-list">
     {%- for item in items %}
     {% include publication.html item=item %}
     {%- endfor %}
   </div>
+  {%- endif %}
   {%- if include.note %}
   <p class="foot-note">{{ include.note }}</p>
   {%- endif %}

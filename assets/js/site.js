@@ -49,7 +49,7 @@
 
   /* ---------- topic filter (per section) ---------- */
   document.querySelectorAll(".pub-section").forEach(function (sec) {
-    var pubs = Array.prototype.slice.call(sec.querySelectorAll(".pub"));
+    var pubs = Array.prototype.slice.call(sec.querySelectorAll(".pub, .card"));
     var rowTags = Array.prototype.slice.call(sec.querySelectorAll(".tag-row .tag:not(.tag-clear)"));
     var clearBtn = sec.querySelector(".tag-clear");
     var countEl = sec.querySelector("[data-count]");
@@ -80,7 +80,7 @@
       var tag = t.getAttribute("data-tag") || "";
       active = (tag === active) ? "" : tag;
       apply();
-      if (t.closest(".pub")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (t.closest(".pub, .card")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     apply();
   });
