@@ -192,15 +192,15 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
 .rail-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.rail-links { gap: 6px; }
+.rail-links { gap: 8px; }
 .rail-links a {
-  font-family: var(--mono);
-  font-size: 0.74rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
   color: var(--ink);
   border: 1px solid var(--line);
   background: var(--bg);
-  padding: 4px 8px;
 }
+.rail-links a svg { display: block; }
 .rail-links a:hover { color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
 .rail-email {
   font-family: var(--mono);
