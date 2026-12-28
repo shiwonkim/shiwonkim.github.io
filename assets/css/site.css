@@ -96,7 +96,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 56px 24px 40px;
+  padding: 56px 16px 40px 44px;   /* text stays put: column shifted left 20px, left padding +20, right padding -8 */
+  margin-left: -20px;
   background: var(--bg-raise);
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
@@ -455,7 +456,7 @@ footer {
 /* ============ responsive ============ */
 @media (max-width: 920px) {
   .shell { grid-template-columns: 1fr; gap: 0; }
-  .rail { position: static; height: auto; padding: 36px 24px 24px; border: none; border-bottom: 1px solid var(--line); }
+  .rail { position: static; height: auto; margin-left: 0; padding: 36px 24px 24px; border: none; border-bottom: 1px solid var(--line); }
   .rail-nav { display: none; }
   .rail-portrait { width: 120px; height: 120px; margin-bottom: 18px; }
   .rail-foot { margin-top: 26px; }
