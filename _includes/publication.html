@@ -4,12 +4,21 @@
 {%- assign tagslugs = "" -%}
 {%- for tag in item.tags -%}{%- assign clean = tag | remove_first: "# " | remove_first: "#" | strip -%}{%- assign slug = clean | slugify -%}{%- assign tagslugs = tagslugs | append: " " | append: slug -%}{%- endfor -%}
 <article class="pub reveal" data-type="{{ kind }}" data-tags="{{ tagslugs | strip }}">
-  <div class="pub-meta">
-    <span class="year">{{ item.date | date: "%Y" }}</span>
-    {%- if item.venue_short %}<br>{{ item.venue_short | replace: " / ", "<br>" }}{% endif -%}
-    {%- if item.selected %}<span class="sel">★ selected</span>{% endif -%}
+  <div class="pub-side">
+    <div class="pub-thumb{% unless item.cover %} pub-thumb-empty{% endunless %}">
+      {%- if item.cover -%}
+      <img src="{{ item.cover | relative_url }}" alt="" loading="lazy">
+      {%- else -%}
+      <span class="pub-thumb-label">{{ item.venue_short | split: " / " | first | default: "paper" }}</span>
+      {%- endif -%}
+    </div>
+    <div class="pub-meta">
+      <span class="year">{{ item.date | date: "%Y" }}</span>
+      {%- if item.venue_short %} · {{ item.venue_short | replace: " / ", " " }}{% endif -%}
+      {%- if item.selected %}<span class="sel">★ selected</span>{% endif -%}
+    </div>
   </div>
-  <div>
+  <div class="pub-main">
     {%- assign primary = item.links.Paper | default: item.links.Thesis -%}
     <h3>{% if primary %}<a href="{{ primary }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
     <p class="authors">{% include authors.html authors=item.authors %}</p>
@@ -36,7 +45,4 @@
     </div>
     {%- endif %}
   </div>
-  {%- if item.cover %}
-  <div class="pub-thumb"><img src="{{ item.cover | relative_url }}" alt="" loading="lazy"></div>
-  {%- endif %}
 </article>
