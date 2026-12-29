@@ -16,7 +16,7 @@
     <p class="venue">{{ item.pub }}{% if item.venue_note %} <span class="award">· {{ item.venue_note }}</span>{% endif %}</p>
     {%- assign has_abs = false -%}{%- if item.abstract and item.abstract != "TBD" -%}{%- assign has_abs = true -%}{%- endif %}
     <div class="pub-links">
-      {%- if has_abs %}<button class="tldr" type="button" aria-expanded="false">[TL;DR]</button>{% endif -%}
+      {%- if has_abs %}<button class="tldr" type="button" aria-expanded="false">TL;DR</button>{% endif -%}
       {%- if item.links and item.links.size > 0 -%}
         {%- for link in item.links -%}
           <a href="{{ link[1] }}" target="_blank" rel="noopener">[{{ link[0] | downcase }}]</a>
