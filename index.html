@@ -30,7 +30,8 @@ layout: default
       <a href="#news"><span class="tick"></span>News</a>
       <a href="#background"><span class="tick"></span>Background</a>
       <a href="#contact"><span class="tick"></span>Contact</a>
-      <a href="{{ '/research/' | relative_url }}" class="rail-page"><span class="tick"></span>All research <span class="arrow">↗</span></a>
+      <a href="{{ '/publications/' | relative_url }}" class="rail-page"><span class="tick"></span>All publications <span class="arrow">↗</span></a>
+      <a href="{{ '/projects/' | relative_url }}" class="rail-page rail-page-2"><span class="tick"></span>All projects <span class="arrow">↗</span></a>
     </nav>
 
     <div class="rail-foot">
@@ -89,10 +90,10 @@ layout: default
     </section>
 
     <!-- ========== publications ========== -->
-    {% include pub_section.html id="publications" eyebrow="Publications" heading="Papers &amp; thesis" kind="publication" selected_only=true more="/research/?type=publication" more_label="All publications" note="* equal contribution &nbsp;·&nbsp; † corresponding author" %}
+    {% include pub_section.html id="publications" eyebrow="Publications" heading="Papers &amp; thesis" kind="publication" selected_only=true more="/publications/" more_label="All publications" note="* equal contribution &nbsp;·&nbsp; † corresponding author" %}
 
     <!-- ========== projects ========== -->
-    {% include pub_section.html id="projects" eyebrow="Projects" heading="Studio &amp; course work" kind="project" selected_only=true more="/research/?type=project" more_label="All projects" %}
+    {% include pub_section.html id="projects" eyebrow="Projects" heading="Studio &amp; course work" kind="project" selected_only=true more="/projects/" more_label="All projects" %}
 
     <!-- ========== news ========== -->
     <section id="news">

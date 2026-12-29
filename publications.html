@@ -1,0 +1,31 @@
+---
+layout: default
+permalink: /publications/
+---
+{%- assign items = site.publications | where: "type", "publication" | sort: "date" | reverse -%}
+{%- assign by_year = items | group_by_exp: "item", "item.date | date: '%Y'" -%}
+<div class="page-wide">
+  {% include topbar.html %}
+  <main id="top">
+    <section id="all-publications" class="pub-section">
+      <div class="sec-head">
+        <span class="eyebrow">Publications</span>
+        <h2>Papers &amp; thesis</h2>
+        <span class="count" data-count></span>
+      </div>
+      {% include tag_row.html items=items %}
+      <p class="foot-note">* equal contribution &nbsp;·&nbsp; † corresponding author &nbsp;·&nbsp; ★ featured on the home page</p>
+      {%- for year in by_year %}
+      <div class="year-block" data-year="{{ year.name }}">
+        <h3 class="year-head"><span>{{ year.name }}</span></h3>
+        <div class="pub-list">
+          {%- for item in year.items %}
+          {% include publication.html item=item %}
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endfor %}
+      <p class="empty-note" hidden>nothing matches this topic.</p>
+    </section>
+  </main>
+</div>

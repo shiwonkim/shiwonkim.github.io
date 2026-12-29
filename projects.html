@@ -1,0 +1,44 @@
+---
+layout: default
+permalink: /projects/
+---
+{%- assign items = site.publications | where: "type", "project" | sort: "date" | reverse -%}
+{%- assign ongoing = items | where: "venue_note", "ongoing" -%}
+{%- assign past = "" | split: "" -%}
+{%- for item in items -%}{%- unless item.venue_note == "ongoing" -%}{%- assign past = past | push: item -%}{%- endunless -%}{%- endfor -%}
+<div class="page-wide">
+  {% include topbar.html %}
+  <main id="top">
+    <section id="all-projects" class="pub-section">
+      <div class="sec-head">
+        <span class="eyebrow">Projects</span>
+        <h2>Studio &amp; course work</h2>
+        <span class="count" data-count></span>
+      </div>
+      {% include tag_row.html items=items %}
+      <p class="foot-note">★ featured on the home page</p>
+
+      {%- if ongoing.size > 0 %}
+      <div class="year-block" data-group="ongoing">
+        <h3 class="year-head"><span>Ongoing</span></h3>
+        <div class="card-grid">
+          {%- for item in ongoing %}
+          {% include project_card.html item=item %}
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endif %}
+      {%- if past.size > 0 %}
+      <div class="year-block" data-group="past">
+        <h3 class="year-head"><span>Past</span></h3>
+        <div class="card-grid">
+          {%- for item in past %}
+          {% include project_card.html item=item %}
+          {%- endfor %}
+        </div>
+      </div>
+      {%- endif %}
+      <p class="empty-note" hidden>nothing matches this topic.</p>
+    </section>
+  </main>
+</div>
