@@ -482,16 +482,17 @@ footer {
 .card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  padding: 1px;   /* room for each card's hairline; an odd last cell stays blank */
+  gap: 20px;
 }
 .card {
   display: flex;
   flex-direction: column;
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 1px solid var(--line);
   min-width: 0;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
+.card:hover { border-color: var(--ink-faint); transform: translateY(-2px); }
 .card.hidden { display: none; }
 .card-cover {
   position: relative;
@@ -602,7 +603,9 @@ footer {
 .topbar-nav a.active { color: var(--accent-ink); border-color: var(--accent); }
 /* full descriptions on the projects page */
 .page-wide .card-desc { display: block; -webkit-line-clamp: unset; overflow: visible; }
-.page-wide .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.page-wide .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.page-wide .card-body { padding: 16px 18px 18px; }
+.page-wide .card h3 { font-size: 0.98rem; }
 .filter-bar { display: flex; flex-direction: column; gap: 10px; padding: 16px 0 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .filter-line { display: flex; align-items: flex-start; gap: 10px; }
 .filter-line .tag-row-label { flex: 0 0 48px; padding-top: 5px; }
@@ -672,7 +675,7 @@ footer {
   .pub { grid-template-columns: 64px minmax(0, 1fr); }
   .pub-thumb { display: none; }
   .news-item { grid-template-columns: 64px minmax(0, 1fr); }
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid, .page-wide .card-grid { grid-template-columns: 1fr; }
   .page-wide { padding: 0 20px; }
   .year-block .pub { grid-template-columns: 64px minmax(0, 1fr); }
 }
