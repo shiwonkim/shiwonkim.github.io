@@ -1,6 +1,6 @@
 ---
 title:          "ReLATE: Learning Relative Representations for Post-Hoc Multimodal Alignment"
-date:           2025-11-01
+date:           2026-11-01
 selected:       true
 type:           publication
 tags:           ["# multimodal alignment", "# vision-language", "# pathology"]
