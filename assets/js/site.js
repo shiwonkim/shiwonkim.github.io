@@ -258,14 +258,15 @@
     ctx.clearRect(0, 0, w, h);
 
     /* geometry */
-    var padX = 18, axisY = h - 26;
+    var padX = narrow ? 18 : 28, axisY = h - 26;
     var encX = padX + (narrow ? 14 : 24);          /* encoder column x (icon centre) */
     var encW = narrow ? 30 : 150;                  /* width reserved for encoder column */
-    var lmW = narrow ? 86 : 120, lmH = narrow ? 64 : 76;
-    var lmX = padX + encW + (narrow ? 28 : 64);
+    var lmW = narrow ? 86 : 140, lmH = narrow ? 64 : 84;
+    /* model box sits at the canvas centre; encoders left, outputs right, so the whole width is used */
+    var lmX = narrow ? padX + encW + 28 : Math.max(padX + encW + 64, Math.round((w - lmW) / 2));
     var lmY = (axisY - 20) / 2 - lmH / 2;
     var lmCX = lmX + lmW / 2, lmCY = lmY + lmH / 2;
-    var outX = lmX + lmW + (narrow ? 18 : 30);
+    var outX = lmX + lmW + (narrow ? 18 : 40);
     var slotTop = 22, slotBottom = axisY - 22;
     var slotH = (slotBottom - slotTop) / MODS.length;
 
