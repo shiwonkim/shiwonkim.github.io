@@ -10,7 +10,7 @@
       {%- assign first_tag = item.tags | first | remove_first: "# " | remove_first: "#" | strip -%}
       <span class="card-cover-label">{{ first_tag }}</span>
     {%- endif -%}
-    <span class="card-year">{{ item.date | date: "%Y" }}{% if item.venue_note %} · {{ item.venue_note }}{% endif %}</span>
+    <span class="card-year">{{ item.date | date: "%Y" }}{% if item.venue_note %} · <span class="card-note">{{ item.venue_note }}</span>{% endif %}</span>
     {%- if item.selected and page.url == "/projects/" %}<span class="card-sel">★</span>{% endif %}
   </div>
   <div class="card-body">
