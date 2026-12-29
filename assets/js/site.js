@@ -47,6 +47,17 @@
     document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
   }
 
+  /* ---------- TL;DR toggles ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".tldr");
+    if (!b) return;
+    var abs = b.closest(".pub").querySelector(".pub-abstract");
+    if (!abs) return;
+    var open = abs.hidden;
+    abs.hidden = !open;
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
   /* ---------- topic filter (per section) ---------- */
   document.querySelectorAll(".pub-section").forEach(function (sec) {
     var pubs = Array.prototype.slice.call(sec.querySelectorAll(".pub, .card"));
