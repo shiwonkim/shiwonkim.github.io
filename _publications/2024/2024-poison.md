@@ -9,7 +9,7 @@ venue_short:    "Yonsei"
 venue_note:     "2nd place"
 abstract: >-
   Designed a deep mutual learning framework that jointly trains two networks to learn a shared representation space anchored by a fixed equiangular tight frame (ETF) classifier, improving model robustness and generalization.
-cover:          /assets/images/covers/poison.png
+cover:          /assets/images/covers/web/poison.webp
 authors:
   - Min Kyoon Yoo
   - Jihae So

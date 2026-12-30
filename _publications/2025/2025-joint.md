@@ -8,7 +8,7 @@ pub:            "ICCV 2025 Workshop on Continual Learning in Computer Vision (CL
 venue_short:    "ICCV / CLVision"
 abstract: >-
   Challenged the assumption of limited access to prior data in few-shot class-incremental learning, and compared joint training with incremental learning to empirically assess the practical impact of full data access on model performance.
-cover:          /assets/images/covers/joint_teaser.png
+cover:          /assets/images/covers/web/joint_teaser.webp
 authors:
   - Shiwon Kim*
   - Dongjun Hwang*#

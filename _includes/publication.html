@@ -7,7 +7,7 @@
   <div class="pub-side">
     <div class="pub-thumb{% unless item.cover %} pub-thumb-empty{% endunless %}">
       {%- if item.cover -%}
-      <img src="{{ item.cover | relative_url }}" alt="" loading="lazy">
+      <img src="{{ item.cover | relative_url }}" alt=""{% unless page.url == "/" %} loading="lazy"{% endunless %}>
       {%- else -%}
       <span class="pub-thumb-label">{{ item.venue_short | split: " / " | first | default: "paper" }}</span>
       {%- endif -%}

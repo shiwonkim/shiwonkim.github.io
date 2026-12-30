@@ -8,7 +8,7 @@ pub:            "Studio Project: AI on the Edge with Robotics — 2024 CMU Inten
 venue_short:    "CMU / Studio"
 abstract: >-
   Implemented a real-time nearest-target tracking algorithm and a shoot (and don't shoot) logic based on fine-tuned YOLOv11s. Deployed the system on Jetson Orin Nano and demonstrated engagement of both stationary and moving targets.
-cover:          /assets/images/covers/cannon.png
+cover:          /assets/images/covers/web/cannon.webp
 authors:
   - Kyungjin Kim
   - Shiwon Kim

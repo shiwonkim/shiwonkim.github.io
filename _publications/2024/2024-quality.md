@@ -8,7 +8,7 @@ pub:            "Course Project — 11-785 Introduction to Deep Learning, CMU (F
 venue_short:    "CMU / 11-785"
 abstract: >-
   Enhanced the interpretation of abstract image perceptions by combining CLIP-IQA and UIQA with a multi-branch backbone, demonstrating superior accuracy and faster convergence compared to existing image quality assessment (IQA) methods.
-cover:          /assets/images/covers/uiqa.png
+cover:          /assets/images/covers/web/uiqa.webp
 authors:
   - Eryn Ma
   - Hail Song

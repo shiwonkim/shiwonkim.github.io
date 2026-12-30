@@ -9,7 +9,7 @@ venue_short:    "La Radiologia / Medica"
 venue_note:     "IF 2024: 9.7"
 abstract: >-
   Developed and validated a continual learning framework for arthropathy grade classification scalable across multiple joints, using hierarchically labeled radiographs of the knee, elbow, ankle, shoulder, and hip from three tertiary hospitals.
-cover:          /assets/images/covers/hider_grad.png
+cover:          /assets/images/covers/web/hider_grad.webp
 authors:
   - Bong Kyung Jang*
   - Shiwon Kim*
