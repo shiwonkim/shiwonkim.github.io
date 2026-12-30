@@ -300,18 +300,24 @@ section:first-child { border-top: none; padding-top: 0; }
 .etf-caption .k-readout { color: var(--accent-ink); white-space: nowrap; }
 
 /* ============ research pillars ============ */
-.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.pillar { background: var(--bg-raise); padding: 24px 22px 26px; }
+.pillars { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.pillar {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
 .pillar .glyph { font-family: var(--mono); font-size: 11.52px; color: var(--accent-ink); letter-spacing: 0.1em; }
 .pillar h3 {
-  margin-top: 12px;
+  margin-top: 8px;
   font-family: var(--serif);
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
-.pillar p { margin-top: 10px; font-size: 0.92rem; color: var(--ink-soft); }
+.pillar p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
 .research-note { margin-top: 24px; color: var(--ink-soft); font-size: 0.95rem; }
 
 /* ============ publications ============ */
@@ -686,7 +692,7 @@ footer {
   .rail-nav { display: none; }
   .rail-portrait { width: 120px; height: 120px; margin-bottom: 18px; }
   .rail-foot { margin-top: 26px; }
-  .pillars { grid-template-columns: 1fr; }
+  .pillar { grid-template-columns: 1fr; gap: 8px; }
   .pub { grid-template-columns: 1fr; gap: 10px; }
   .pub-thumb { display: none; }
   .pub-meta .sel { display: inline; margin-left: 8px; }

@@ -80,8 +80,10 @@ layout: default
       <div class="pillars">
         {% for pillar in h.research.pillars -%}
         <div class="pillar reveal">
-          <span class="glyph">{{ pillar.glyph }}</span>
-          <h3>{{ pillar.title }}</h3>
+          <div class="pillar-head">
+            <span class="glyph">{{ pillar.glyph }}</span>
+            <h3>{{ pillar.title }}</h3>
+          </div>
           <p>{{ pillar.text }}</p>
         </div>
         {% endfor %}
